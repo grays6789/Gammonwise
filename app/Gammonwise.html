@@ -333,6 +333,23 @@ button.row:active, a.row:active { background: var(--surface-2); }
 .badge.g-best, .badge.g-good { background: var(--good-bg); color: var(--good); }
 .badge.g-inacc { background: var(--inacc-bg); color: var(--inacc); } .badge.g-mist { background: var(--mist-bg); color: var(--mist); } .badge.g-blund { background: var(--blund-bg); color: var(--blund); }
 .badge.g-neutral { background: var(--surface-2); color: var(--muted); }
+.fb.md { border-left-color: var(--brass); }
+.md-k { font: 700 12px/1.2 var(--f-body); letter-spacing: .02em; color: var(--brass-ink); }
+.md-row { display: flex; gap: 12px; align-items: flex-start; margin-top: 8px; }
+.md-board { flex: none; width: min(190px, 46%); }
+.md-board .board-svg { width: 100%; height: auto; display: block; }
+.md-cap { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.md-row > div:last-child { min-width: 0; }
+@media (max-width: 360px) { .md-row { flex-direction: column; } .md-board { width: 100%; } }
+.rv-cube { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.rv-cube-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.rv-cube-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cube-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 600 13px/1.2 var(--f-body); cursor: pointer; }
+.cube-chip .mono { font-weight: 600; color: var(--blund); }
+.cube-chip.on { border-color: var(--ink); }
+.cube-chip i { width: 9px; height: 9px; transform: rotate(45deg); background: var(--blund); border-radius: 2px; flex: none; }
+.chart .cm { fill: var(--blund); stroke: var(--surface); stroke-width: 1.5; cursor: pointer; }
+.chart .cm.on { stroke: var(--ink); stroke-width: 2.5; }
 .eqrow { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--muted); }
 .cands-d { margin-top: 10px; } .cands-d summary { cursor: pointer; font-weight: 650; font-size: 13.5px; color: var(--brass-ink); padding: 4px 0; }
 .cands { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
@@ -3358,7 +3375,7 @@ const COACH_OPTS = [['live', 'Live'], ['warn', 'Warn me'], ['silent', 'Silent']]
 
 const Play = {
   board: null, staged: [], seqs: null, maxLen: 0, busy: false, checking: false,
-  pre: null, lastFb: null, lastBot: null, hintArrows: null, lastBotArrows: null, justRolled: false,
+  pre: null, missedDbl: null, lastFb: null, lastBot: null, hintArrows: null, lastBotArrows: null, justRolled: false,
   gen: 0, review: null,
 
   get G() { return Store.s.current; },
@@ -3549,7 +3566,9 @@ const Play = {
     if (G.phase === 'review' && this.review) {
       const e = this.review.e;
       parts.push(fbCard(Object.assign({ kind: 'move' }, e.fb), { review: true }));
+      if (this.missedDbl && G.coach !== 'silent') parts.push(missedDoubleCard(this.missedDbl));
       c.innerHTML = parts.join('');
+      mountMissedBoard(this.missedDbl);
       if (this.review.board !== this.board) {
         this.review.board = this.board;
         Compare.mount($('#g-cmp'), this.board, { before: e.pos, mine: e.seq, best: e.fb.top[0].seq, mineName: e.n, bestName: e.fb.best, mineSum: e.fb.playedSum, bestSum: e.fb.bestSum, view: 'mine', autoBest: 900 });
@@ -3567,11 +3586,14 @@ const Play = {
     if (G.say && G.say.h === humanMoves(G) && G.phase !== 'over') parts.push(sayBubble(G.bot, G.say.t));
     if ((G.scen || G.nack) && !humanMoves(G) && G.phase !== 'over') { const sc = G.scen && SCENARIOS.find(x => x.id === G.scen.id); parts.push(`<div class="note"><b>${esc(sc ? sc.t : 'Nackgammon')}.</b> ${esc(sc ? sc.d : 'Each side starts with two extra checkers in the opponent’s home board, so games run longer and back games are common. Slot and split less freely than usual.')}</div>`); }
     if (this.lastBot && G.phase !== 'over') parts.push(`<div class="bot-move">${avatar(G.bot, 'xs')}<span>${esc(L.name)} rolled <b>${this.lastBot.d.join('-')}</b> and played <span class="mono">${esc(this.lastBot.n)}</span></span></div>`);
+    const showMissed = this.missedDbl && G.coach !== 'silent' && G.phase !== 'over';
+    if (showMissed) parts.push(missedDoubleCard(this.missedDbl));
     const fb = this.lastFb;
     if (fb && (G.coach !== 'silent' || G.phase === 'over')) parts.push(fbCard(fb, {}));
     else if (G.coach === 'silent' && G.phase !== 'over') parts.push(`<div class="note">Coach is silent. Every move is still graded; you'll see it all in the review after the game.</div>`);
     if (!parts.length) parts.push(`<div class="note">${G.phase === 'move' && G.turn === 'h' ? 'Tap a checker to move it by the first die (outlined in gold). Tap the dice to swap their order.' : 'Every move you make is graded by the engine.'}</div>`);
     c.innerHTML = parts.join('');
+    if (showMissed) mountMissedBoard(this.missedDbl);
   },
 
   /* ----- game flow ----- */
@@ -3588,7 +3610,7 @@ const Play = {
     if (!BG.LEVELS[level]) Store.s.current.L = oppL(level); // Echo or an opponent you made: keep its settings with the game
     if (opts.scen) Store.s.current.scen = { id: opts.scen.id, t: opts.scen.t }; // a scenario: you roll first from a set position
     if (opts.nack) Store.s.current.nack = true;
-    this.staged = []; this.stagedPos = null; this.lastFb = null; this.lastBot = null; this.hintArrows = null; this.lastBotArrows = null; this.review = null;
+    this.staged = []; this.stagedPos = null; this.lastFb = null; this.lastBot = null; this.hintArrows = null; this.lastBotArrows = null; this.review = null; this.missedDbl = null;
     Store.save();
     if (this.visible()) { render(); this.resume(); } else this.open();
   },
@@ -3627,7 +3649,7 @@ const Play = {
   canHumanDouble() { const G = this.G; return G.cubeOn && (G.owner === 0 || G.owner === 1) && G.cube < 64; },
   preroll() {
     const G = this.G;
-    G.phase = 'preroll'; G.turn = 'h'; G.dice = null; this.pre = null;
+    G.phase = 'preroll'; G.turn = 'h'; G.dice = null; this.pre = null; this.missedDbl = null;
     Store.save();
     this.refresh();
     if (this.canHumanDouble() && G.log.length > 0) {
@@ -3688,7 +3710,7 @@ const Play = {
         const fb = await Eng.q('cubeFeedback', { pos: G.pos, owner: G.owner === 1 ? 1 : 0, action: 'nodouble' });
         if (gen !== this.gen) return;
         G.log.push({ k: 'cube', who: G.mode === 'pnp' && G.side ? 'b' : 'h', a: 'nodouble', pos: G.pos, owner: G.owner, fb });
-        if (fb.loss >= 0.02) this.lastFb = Object.assign({ kind: 'cube' }, fb);
+        if (fb.loss >= 0.02 && fb.right === 'double' && G.mode !== 'pnp') this.missedDbl = Object.assign({ pos: G.pos, cube: G.cube, owner: G.owner }, fb);
       }
     }
     G.dice = roll2();
@@ -3959,7 +3981,7 @@ const Play = {
       id: Date.now().toString(36), t: Date.now(), mode: 'pnp', bot: null, names: names.slice(), side: 0, score: score ? score.slice() : [0, 0], nhs: [0, 0], nack: !!nack,
       cubeOn: !!cubeOn, coach: 'silent', pos: nack ? nackStart() : fromBG(BG.start()), cube: 1, owner: 0, turn: 'h', phase: 'start', dice: null, log: [], result: null, nh: 0
     };
-    this.staged = []; this.stagedPos = null; this.lastFb = null; this.lastBot = null; this.hintArrows = null; this.lastBotArrows = null; this.review = null;
+    this.staged = []; this.stagedPos = null; this.lastFb = null; this.lastBot = null; this.hintArrows = null; this.lastBotArrows = null; this.review = null; this.missedDbl = null;
     Store.save();
     if (this.visible()) { render(); this.resume(); } else this.open();
   },
@@ -4157,9 +4179,26 @@ function catOf(entry) {
   return 'middle';
 }
 function encodePos(pos) { return pos.p.map(v => String.fromCharCode(v + 80)).join('') + String.fromCharCode(pos.xo + 80) + String.fromCharCode(pos.oo + 80); }
+/* A cube error from one of your games, saved for the mistake bank as a "Double or not?" or "Take or pass?" question. */
+function cubeMistake(G, e, cv) {
+  const f = e.fb, s = f.sum || {};
+  const q = e.a === 'take' || e.a === 'pass' ? 'take' : 'double';
+  return { id: G.id + '_c' + G.log.indexOf(e), kind: 'cube', q, act: e.a, loss: f.loss, t: Date.now(), ok: 0, due: 0,
+    c: { s: encodePos(e.pos), o: e.owner === 1 ? 1 : 0, cv, v: f.verdict, nd: f.nd, dt: f.dt, w: s.win || 0, wg: s.wg || 0, lg: s.lg || 0 } };
+}
+function cubeMistakes(G, mine) {
+  const out = []; let cv = 1;
+  for (const e of G.log) {
+    if (e.k !== 'cube') continue;
+    if (mine(e) && e.fb && e.fb.loss >= 0.04) out.push(cubeMistake(G, e, e.a === 'take' || e.a === 'pass' ? cv * 2 : cv));
+    if (e.a === 'take') cv *= 2;
+  }
+  return out;
+}
 function finalizeGame(G) {
   let loss = 0, n = 0, errors = 0;
   const S = Store.s;
+  cubeMistakes(G, e => e.who === 'h').forEach(m => S.mistakes.unshift(m));
   for (const e of G.log) {
     const f = e.fb1 || e.fb; // a retried move counts with its first attempt
     if (e.who !== 'h' || !f) continue;
@@ -4188,6 +4227,7 @@ function finalizeGame(G) {
 }
 function finalizePnp(G) {
   const S = Store.s, loss = [0, 0], n = [0, 0];
+  cubeMistakes(G, e => e.who !== 'b').forEach(m => S.mistakes.unshift(m));
   for (const e of G.log) {
     const f = e.fb, i = e.who === 'b' ? 1 : 0;
     if (!f || (e.k === 'move' && (f.nMoves || 1) <= 1)) continue;
@@ -4201,6 +4241,37 @@ function finalizePnp(G) {
   S.family.unshift(sum); S.family = S.family.slice(0, 100);
   Store.saveRecord(G.id, { t: Date.now(), mode: 'pnp', names: G.names.slice(), bot: null, cubeOn: G.cubeOn, result: G.result, log: G.log, opening: G.opening });
   return sum;
+}
+/* Cube decisions in plain words: what was done, and what kind of error it was (for the doubler's or taker's side). */
+const CUBE_ACT = { double: 'Doubled', nodouble: 'Rolled without doubling', take: 'Took', pass: 'Passed' };
+function cubeErrKind(e) {
+  const f = e.fb; if (!f) return '';
+  if (e.a === 'nodouble') return 'Missed double';
+  if (e.a === 'double') return f.nd > 1 ? 'Doubled when too good' : 'Doubled too early';
+  if (e.a === 'take') return 'Wrong take';
+  if (e.a === 'pass') return 'Wrong pass';
+  return 'Cube error';
+}
+/* The card for a missed double: it stays with the coach through your move and shows the position before you rolled. */
+function missedDoubleCard(m) {
+  const g = GRADE_INFO[m.grade] || GRADE_INFO.inaccuracy;
+  const s = m.sum || {};
+  return `<div class="fb md ${g.cls}">
+    <div class="fb-h"><span class="md-k">MISSED DOUBLE</span><span class="fb-loss mono">−${m.loss.toFixed(3)} pts</span></div>
+    <p class="fb-title">You should have doubled before rolling</p>
+    <div class="md-row">
+      <div class="md-board"><div id="md-board" aria-label="The position before you rolled"></div><p class="md-cap">Before your roll</p></div>
+      <div>
+        ${(m.text || []).slice(0, 1).map(t => `<p>${esc(t)}</p>`).join('')}
+        <p class="small muted">You win ${pct(s.win || 0)} here (gammons ${pct(s.wg || 0)}). ${esc(m.verdict || '')}.</p>
+      </div>
+    </div>
+    <div class="eqrow mono small"><span>No double ${eqf(m.nd)}</span><span>Double/take ${eqf(m.dt)}</span><span>Double/pass +1.000</span></div>
+  </div>`;
+}
+function mountMissedBoard(m) {
+  const host = document.getElementById('md-board'); if (!host || !m) return;
+  const bv = new BoardView(host, {}); bv.setPosition(m.pos, false); bv.cube(m.cube || 1, m.owner || 0);
 }
 function fbCard(fb, opts) {
   if (!fb) return '';
@@ -4348,6 +4419,25 @@ const Review = {
     if (Store.records[id] === rec || !Store.records[id]) Store.saveRecord(id, rec);
     if (this.rec === rec) this.refresh();
   },
+  // your cube decisions this game, and the ones that cost 0.02 points or more
+  cubeErrors() {
+    const mine = this.rec.log.map((e, i) => ({ e, i })).filter(x => x.e.k === 'cube' && x.e.who === 'h' && x.e.fb);
+    return { n: mine.length, errs: mine.filter(x => x.e.fb.loss >= 0.02) };
+  },
+  // your winning chances at a cube decision (the engine's numbers are from the doubler's side)
+  cubeWin(e) {
+    const w = (e.fb && e.fb.sum && e.fb.sum.win) || 0.5;
+    return (e.a === 'double' || e.a === 'nodouble') ? w : 1 - w;
+  },
+  cubeHtml() {
+    const ce = this.cubeErrors(), nm = rvNames(this.rec);
+    if (!ce.n) return `<div class="rv-cube"><div class="rv-cube-h"><span class="stat-l">Cube</span><span class="small muted">No cube decisions came up for ${this.rec.mode === 'pnp' ? esc(nm[0]) : 'you'} this game.</span></div></div>`;
+    if (!ce.errs.length) return `<div class="rv-cube"><div class="rv-cube-h"><span class="stat-l">Cube</span><span class="small">All ${ce.n} cube decision${ce.n === 1 ? '' : 's'} right</span></div></div>`;
+    const total = ce.errs.reduce((a, x) => a + x.e.fb.loss, 0);
+    let mv = 0; const moveAt = []; this.rec.log.forEach((e, i) => { if (e.k === 'move') mv++; moveAt[i] = mv; });
+    return `<div class="rv-cube"><div class="rv-cube-h"><span class="stat-l">Cube</span><span class="small">${ce.errs.length} of ${ce.n} decision${ce.n === 1 ? '' : 's'} wrong · cost <span class="mono">−${total.toFixed(3)}</span></span></div>
+      <div class="rv-cube-list">${ce.errs.map(x => `<button class="cube-chip" data-ci="${x.i}"><i aria-hidden="true"></i>${esc(cubeErrKind(x.e))} <span class="mono">−${x.e.fb.loss.toFixed(3)}</span><span class="muted">· move ${moveAt[x.i] + 1}</span></button>`).join('')}</div></div>`;
+  },
   winSeries() {
     const pts = [];
     this.rec.log.forEach((e, i) => {
@@ -4372,6 +4462,7 @@ const Review = {
             <div><span class="stat-l">${esc(nm[0])}</span><span>${st.h.errs} error${st.h.errs === 1 ? '' : 's'}</span><span class="muted">Dice luck <span class="mono">${eqf(st.h.luck)}</span></span></div>
             <div><span class="stat-l">${esc(nm[1])}</span><span>${prB == null ? 'Analysing…' : 'PR ' + prB.toFixed(1)}${pnp ? ' · ' + st.b.errs + ' error' + (st.b.errs === 1 ? '' : 's') : ''}</span><span class="muted">Dice luck <span class="mono">${eqf(st.b.luck)}</span></span></div>
           </div>
+          ${this.cubeHtml()}
           <p class="small muted" id="rv-prog">${this.analyzing ? 'Analysing…' : ''}</p>
         </div>
         <div class="chart-wrap" id="rv-chart"></div>
@@ -4390,6 +4481,7 @@ const Review = {
     $$('[data-r]', main).forEach(b => b.onclick = () => this.step(b.dataset.r === 'next' ? 1 : -1));
     bindSeg(main, 'rvf', v => { this.onlyErrors = v === 'err'; this.renderList(); if (this.onlyErrors) { const l = this.visible(); if (l.length && !l.some(x => x.i === this.idx)) this.select(l[0].i); } });
     $('#rv-play').onclick = () => this.practice();
+    $$('[data-ci]', main).forEach(b => b.onclick = () => { FX.tap(); this.select(+b.dataset.ci); $('#rv-board').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     this.renderChart(); this.renderList(); this.select(this.idx);
   },
   refresh() { if (Nav.stack.length && this.rec && $('.review')) this.render($('#main')); },
@@ -4426,7 +4518,7 @@ const Review = {
     }
     const L = oppL(this.rec.bot, this.rec.L), nm = rvNames(this.rec);
     const moveNo = this.rec.log.slice(0, i + 1).filter(x => x.k === 'move').length;
-    $('#rv-pos').innerHTML = `<b>${esc(human ? nm[0] : nm[1])}</b> · ${e.k === 'move' ? 'move ' + moveNo + ' · rolled ' + e.d.join('-') : 'cube: ' + esc(e.a)}`;
+    $('#rv-pos').innerHTML = `<b>${esc(human ? nm[0] : nm[1])}</b> · ${e.k === 'move' ? 'move ' + moveNo + ' · rolled ' + e.d.join('-') : 'cube · ' + esc(CUBE_ACT[e.a] || e.a) + (human && e.fb && e.fb.loss >= 0.02 ? ' · <span class="mono">' + esc(cubeErrKind(e)) + '</span>' : '')}`;
     let html = '';
     if (e.fb) {
       if (e.k === 'move') html = fbCard(Object.assign({ kind: 'move' }, e.fb), { review: !!canCompare });
@@ -4438,7 +4530,8 @@ const Review = {
     $$('#rv-list .rv-row').forEach(r => r.classList.toggle('on', +r.dataset.i === i));
     const on = $('#rv-list .rv-row.on'), list = $('#rv-list');
     if (on && list) { const top = on.offsetTop - list.offsetTop; if (top < list.scrollTop || top > list.scrollTop + list.clientHeight - on.offsetHeight) list.scrollTop = Math.max(0, top - list.clientHeight / 2); }
-    const dots = $$('#rv-chart .pt'); dots.forEach(d => d.classList.toggle('on', +d.dataset.i === i));
+    const dots = $$('#rv-chart .pt, #rv-chart .cm'); dots.forEach(d => d.classList.toggle('on', +d.dataset.i === i));
+    $$('.cube-chip').forEach(b => b.classList.toggle('on', +b.dataset.ci === i));
     $('#rv-play').hidden = !(human && e.k === 'move' && e.seq && e.seq.length);
   },
   practice() {
@@ -4478,9 +4571,10 @@ const Review = {
       <text x="${padL - 4}" y="${y(1) + 4}" class="ax" text-anchor="end">100%</text><text x="${padL - 4}" y="${y(0.5) + 4}" class="ax" text-anchor="end">50%</text><text x="${padL - 4}" y="${y(0) + 4}" class="ax" text-anchor="end">0%</text>
       <path d="${area}" class="area"/><path d="${d}" class="line"/>
       ${pts.map(p => `<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="${p.err ? 4.2 : 2.4}" class="pt ${p.err ? 'err' : p.who}" data-i="${p.i}"/>`).join('')}
-      <text x="${W - padR}" y="${H - 4}" class="ax" text-anchor="end">${this.rec.mode === 'pnp' ? esc(this.rec.names[0]) + '’s' : 'your'} winning chances, move by move</text>
+      ${this.cubeErrors().errs.map(c => { const cx = x(c.i), cy = y(this.cubeWin(c.e)); return `<path d="M${cx.toFixed(1)} ${(cy - 6).toFixed(1)} l6 6 l-6 6 l-6 -6 z" class="cm" data-i="${c.i}"><title>${esc(cubeErrKind(c.e))} −${c.e.fb.loss.toFixed(3)}</title></path>`; }).join('')}
+      <text x="${W - padR}" y="${H - 4}" class="ax" text-anchor="end">${this.rec.mode === 'pnp' ? esc(this.rec.names[0]) + '’s' : 'your'} winning chances, move by move${this.cubeErrors().errs.length ? ' · ◆ cube error' : ''}</text>
     </svg>`;
-    $$('.pt', host).forEach(c => c.addEventListener('click', () => this.select(+c.dataset.i)));
+    $$('.pt, .cm', host).forEach(c => c.addEventListener('click', () => this.select(+c.dataset.i)));
   }
 };
 
@@ -4567,6 +4661,16 @@ function pickPuzzles(filter, n) {
   return out.concat(rest).slice(0, n);
 }
 function puzzleItem(p) { return { type: 'move', pos: decodePos(p.s), d: p.d, src: 'puzzle', id: p.id, th: p.th, df: p.df }; }
+function mistakeItem(m) {
+  if (m.kind === 'cube') {
+    const did = { double: 'doubled', nodouble: 'rolled without doubling', take: 'took', pass: 'passed' }[m.act] || '';
+    const note = `<span class="chip">Your game</span> In one of your games you ${did} here. `;
+    if (m.q === 'take') return Object.assign(takeItem(Object.assign({ id: m.id }, m.c)), { src: 'mistake', id: m.id, note });
+    const pos = decodePos(m.c.s);
+    return { type: 'cube', pos, c: m.c, race: BG.isRace(toBG(pos)), src: 'mistake', id: m.id, note };
+  }
+  return { type: 'move', pos: decodePos(m.s), d: m.d, src: 'mistake', id: m.id, prompt: `From one of your games: you played <span class="mono">${esc(m.pn)}</span> with ${m.d.join('-')}. Find the better move.` };
+}
 function cubeItem(c, race) { return { type: 'cube', pos: decodePos(c.s), c, race, src: race ? 'race' : 'cube', id: c.id }; }
 // the same cube positions seen from the other side of the board: you are the one being doubled
 function takeItem(c) { return { type: 'take', pos: flip(decodePos(c.s)), c, src: 'take', id: 't' + c.id }; }
@@ -4700,10 +4804,11 @@ const Trainer = {
   setupCube(it) {
     const c = it.c;
     this.board.setPosition(it.pos, false);
-    this.board.cube(c.o ? 2 : 1, c.o ? 1 : 0);
+    const cv = c.cv || (c.o ? 2 : 1);
+    this.board.cube(cv, c.o ? 1 : 0);
     this.board.dice(null);
     const [hp, op] = BG.pips(toBG(it.pos));
-    this.prompt(`${it.race ? '<span class="chip">Race</span> ' : ''}You are on roll${c.o ? ' and own the cube at 2' : ', cube centered'}. Pips: you ${hp}, opponent ${op}. What is the right cube action?`);
+    this.prompt(`${it.note || ''}${it.race ? '<span class="chip">Race</span> ' : ''}You are on roll${c.o ? ' and own the cube at ' + cv : cv > 1 ? ', cube at ' + cv : ', cube centered'}. Pips: you ${hp}, opponent ${op}. What is the right cube action?`);
     const re = c.o ? 'Redouble' : 'Double';
     const opts = [['nd', 'No ' + re.toLowerCase() + ', take'], ['dt', re + ', take'], ['dp', re + ', pass']];
     if (!it.race) opts.push(['tg', 'Too good, play on']);
@@ -4740,12 +4845,12 @@ const Trainer = {
 
   /* ----- take or pass: your opponent doubles ----- */
   setupTake(it) {
-    const c = it.c, v = c.o ? 4 : 2;
+    const c = it.c, v = c.cv || (c.o ? 4 : 2);
     this.board.setPosition(it.pos, false);
     this.board.cube(v, -1);
     this.board.dice(null);
     const [hp, op] = BG.pips(toBG(it.pos));
-    this.prompt(`Your opponent ${c.o ? 'redoubles to 4' : 'doubles to 2'}. Pips: you ${hp}, opponent ${op}. Do you take or pass?`);
+    this.prompt(`${it.note || ''}Your opponent ${c.o ? 'redoubles' : 'doubles'} to ${v}. Pips: you ${hp}, opponent ${op}. Do you take or pass?`);
     const a = this.actions(`<div class="choice-grid"><button class="btn choice" data-v="take">Take</button><button class="btn choice" data-v="pass">Pass</button></div>`);
     $$('[data-v]', a).forEach(b => b.onclick = () => this.checkTake(b.dataset.v));
   },
@@ -4934,12 +5039,12 @@ const Train = {
   mistakes() {
     const due = Store.s.mistakes.filter(m => (m.ok || 0) < 2 && (m.due || 0) <= Date.now()).slice(0, 10);
     if (!due.length) { toast(Store.s.mistakes.length ? 'No mistakes due right now. Nice.' : 'Play a game first. Your mistakes will appear here.'); return; }
-    Trainer.start('Mistake bank', due.map(m => ({ type: 'move', pos: decodePos(m.s), d: m.d, src: 'mistake', id: m.id, prompt: `From one of your games: you played <span class="mono">${esc(m.pn)}</span> with ${m.d.join('-')}. Find the better move.` })), { again: () => this.mistakes() });
+    Trainer.start('Mistake bank', due.map(mistakeItem), { again: () => this.mistakes() });
   },
   daily() {
     const items = [];
     const due = Store.s.mistakes.filter(m => (m.ok || 0) < 2 && (m.due || 0) <= Date.now()).slice(0, 3);
-    due.forEach(m => items.push({ type: 'move', pos: decodePos(m.s), d: m.d, src: 'mistake', id: m.id, prompt: `From one of your games (you played <span class="mono">${esc(m.pn)}</span>). Find the better move.` }));
+    due.forEach(m => items.push(m.kind === 'cube' ? mistakeItem(m) : { type: 'move', pos: decodePos(m.s), d: m.d, src: 'mistake', id: m.id, prompt: `From one of your games (you played <span class="mono">${esc(m.pn)}</span>). Find the better move.` }));
     const w = weakCat();
     if (w && w.themes.length < THEMES.length) {
       pickPuzzles(p => w.themes.includes(p.th), 4).forEach(p => items.push(puzzleItem(p)));
