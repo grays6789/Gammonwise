@@ -1868,8 +1868,13 @@ html.native input, html.native textarea, html.native .lesson-body { -webkit-user
       function spot(i) { const x = pointX(i); const top = isTop(i); return [x, top ? G.TOP + 40 : G.BOT - 40]; }
     }
     // dice: [d1,d2] & whose ('h'|'o'), used: array of booleans
-    dice(d, whose, used, swappable, rolling) {
-      this.layerTop.querySelectorAll('.die,.die-g,.die-hit').forEach(n => n.remove());
+    // opening roll: each player rolls one die on their own half of the board (yours right, theirs left)
+    openingDice(mine, theirs, rolling) {
+      this.dice([mine], 'h', null, false, rolling, true);
+      this.dice([theirs], 'o', null, false, rolling, true);
+    }
+    dice(d, whose, used, swappable, rolling, keep) {
+      if (!keep) this.layerTop.querySelectorAll('.die,.die-g,.die-hit').forEach(n => n.remove());
       if (!d) return;
       const dice = d[0] === d[1] ? [d[0], d[0], d[0], d[0]] : d.slice();
       const size = 30, gap = 6;
@@ -3621,18 +3626,18 @@ const Play = {
     G.opening = [h, b];
     G.dice = [Math.max(h, b), Math.min(h, b)];
     G.turn = h > b ? 'h' : 'b';
-    if (this.board) { this.board.dice([h, b], 'h', null, false, true); FX.roll(); }
+    if (this.board) { this.board.openingDice(h, b, true); FX.roll(); }
     if (G.mode === 'pnp') {
       G.side = h > b ? 0 : 1; G.turn = 'h';
       const [a, z] = G.names;
       toast(`${a} rolled ${h}, ${z} rolled ${b}. ${G.names[G.side]} starts.`, 2600);
-      await sleep(1000);
+      await sleep(1600);
       if (gen !== this.gen) return;
       this.refresh(); this.beginMove(); return;
     }
     const name = gL(G).name;
     toast(h > b ? `You rolled ${h}, ${name} rolled ${b}. You start.` : `${name} rolled ${b}, you rolled ${h}. ${name} starts.`, 2600);
-    await sleep(1000);
+    await sleep(1600);
     if (gen !== this.gen) return;
     if (G.turn === 'h') this.beginMove(); else this.botTurn(true);
   },
