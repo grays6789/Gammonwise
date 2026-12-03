@@ -3581,7 +3581,6 @@ const Play = {
     } else this.board.movable([]);
     this.board.marks([]);
     if (this.hintArrows) this.board.arrows(this.hintArrows);
-    else if (this.lastBotArrows && G.turn === 'h' && !this.staged.length && G.phase !== 'over') this.board.arrows(this.lastBotArrows);
     else this.board.arrows(null);
   },
   displayPos() { return this.stagedPos || this.G.pos; },
@@ -4008,7 +4007,7 @@ const Play = {
     }
     this.lastBotArrows = null;
     if (!useExisting) { G.dice = roll2(); G.botRolled = true; Store.save(); }
-    this.justRolled = true;
+    this.justRolled = !useExisting; // the opening roll's dice are already on the board: no second roll animation
     this.drawDice(); this.decorate();
     if (this.visible()) FX.roll();
     await sleep(600 / speed);
