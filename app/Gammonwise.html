@@ -3384,9 +3384,11 @@ const Compare = {
     let cur = null;
     const caption = v => {
       if (v === 'mine') return `<b>You played</b> <span class="mono">${esc(o.mineName)}</span>${o.mineSum ? ` <span class="muted">· you win ${pct(o.mineSum.win)}</span>` : ''}`;
-      if (v === 'best') return `<b>Best</b> <span class="mono">${esc(o.bestName)}</span>${o.bestSum ? ` <span class="muted">· you win ${pct(o.bestSum.win)}</span>` : ''}${diff.length ? ` <span class="muted">· ${diff.length} point${diff.length > 1 ? 's' : ''} differ</span>` : ''}`;
+      if (v === 'best') return `<b>Best</b> <span class="mono">${esc(o.bestName)}</span>${o.bestSum ? ` <span class="muted">· you win ${pct(o.bestSum.win)}</span>` : ''}`;
       return `<span class="muted">Before the move.</span>`;
     };
+    // outline only the points this view's move touches (where checkers left from or landed)
+    const marksFor = v => v === 'before' ? [] : diffPoints(o.before, v === 'mine' ? posMine : posBest).map(pt => ({ pt, kind: v }));
     let run = 0;
     const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     // play a move one checker at a time from the starting position, drawing each arrow as its checker lands
@@ -3415,7 +3417,7 @@ const Compare = {
       if (steps && steps.length && animate !== false && !calm) {
         cap.innerHTML = caption(v);
         if (o.onView) o.onView(v);
-        replay(steps, v === 'best' ? 'best' : 'played', my).then(done => { if (done) board.marks(diff.map(pt => ({ pt, kind: v }))); });
+        replay(steps, v === 'best' ? 'best' : 'played', my).then(done => { if (done) board.marks(marksFor(v)); });
         return;
       }
       const pos = v === 'mine' ? posMine : v === 'best' ? posBest : o.before;
@@ -3425,7 +3427,7 @@ const Compare = {
       else if (v !== 'best' && o.mine && !same) o.mine.forEach(st => arr.push({ from: st[0], to: st[1], kind: 'played' }));
       if (v === 'best') o.best.forEach(st => arr.push({ from: st[0], to: st[1], kind: 'best' }));
       board.arrows(arr);
-      board.marks(v === 'before' ? [] : diff.map(pt => ({ pt, kind: v })));
+      board.marks(marksFor(v));
       cap.innerHTML = caption(v);
       if (o.onView) o.onView(v);
     };
@@ -4362,7 +4364,7 @@ function fbCard(fb, opts) {
       ${showBest ? `<div class="fb-mv best"><span class="fb-mv-k">Best</span><span class="mono">${esc(fb.best)}</span></div>` : ''}
     </div>
     ${(fb.text || []).length ? `<ul class="fb-why">${fb.text.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-    ${opts.review ? `<p class="small muted fb-tip">Use the switch above the card to flip the board between your move and the best move. Outlined points are where they differ.</p>` : ''}
+    ${opts.review ? `<p class="small muted fb-tip">Use the switch above the card to flip the board between your move and the best move. Outlined points are the ones each move uses.</p>` : ''}
     ${fb.top && fb.top.length > 1 ? `<details class="cands-d"><summary>Engine's top moves</summary><div class="cands">${fb.top.map((c, i) => `<div class="cand ${c.n === fb.played ? 'mine' : ''}"><span class="cand-r">${i + 1}</span><span class="mono cand-n">${esc(c.n)}</span><span class="cand-e mono">${i ? eqf(c.eq - fb.top[0].eq) : eqf(c.eq)}</span><span class="cand-w">${pct(c.s.win, 0)}</span></div>`).join('')}</div></details>` : ''}
   </div>`;
 }
