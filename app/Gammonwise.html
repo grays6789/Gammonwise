@@ -307,10 +307,15 @@ button.row:active, a.row:active { background: var(--surface-2); }
 .die-first .die { stroke: var(--brass); stroke-width: 2.5; }
 .cube { fill: #FBF8F1; stroke: var(--brass); stroke-width: 1.5; }
 .cube-t { font: 700 12px var(--f-mono); fill: #1D1A18; }
-.arrow { fill: none; stroke-width: 3.2; stroke-linecap: round; opacity: .95; pointer-events: none; }
+.arrow { fill: none; stroke-width: 3.8; stroke-linecap: round; opacity: 1; pointer-events: none; }
+.arrow-halo { fill: none; stroke: rgba(10, 18, 14, .55); stroke-width: 7.5; stroke-linecap: round; pointer-events: none; }
+.arrow-from { fill: none; stroke-width: 2.4; pointer-events: none; }
+.arrow-n { pointer-events: none; } .arrow-n rect { fill: rgba(10, 18, 14, .82); } .arrow-n text { font: 700 10px var(--f-mono); fill: #F7F2E6; }
+.board-svg.slow .ck { transition-duration: .6s; }
 .arrow-last { stroke: #C7A6F0; stroke-dasharray: 2 5; opacity: .75; stroke-width: 2.6; }
 .ah-last { fill: #C7A6F0; }
-.arrow-best { stroke: #F0C060; } .arrow-played { stroke: #6FD0E6; stroke-dasharray: 7 4; } .arrow-opp { stroke: #C7A6F0; }
+.arrow-best { stroke: #F0C060; } .arrow-played { stroke: #6FD0E6; stroke-dasharray: 8 4; } .arrow-opp { stroke: #C7A6F0; }
+.arrow-from.k-best { stroke: #F0C060; } .arrow-from.k-played { stroke: #6FD0E6; } .arrow-from.k-opp { stroke: #C7A6F0; } .arrow-from.k-last { stroke: #C7A6F0; }
 .ah-best { fill: #F0C060; } .ah-played { fill: #6FD0E6; } .ah-opp { fill: #C7A6F0; }
 
 /* ---------- feedback cards ---------- */
@@ -1681,8 +1686,8 @@ html.native input, html.native textarea, html.native .lesson-body { -webkit-user
       this.drawStatic();
       this.layerMarks = el('g', { class: 'marks' }, this.svg);
       this.layerHL = el('g', { class: 'hl' }, this.svg);
-      this.layerArrows = el('g', { class: 'arrows' }, this.svg);
       this.layerChk = el('g', { class: 'chk' }, this.svg);
+      this.layerArrows = el('g', { class: 'arrows' }, this.svg); // above the checkers, so arrowheads and starting rings stay visible
       this.layerTop = el('g', { class: 'topl' }, this.svg);
       this.checkers = new Map();
       this.svg.addEventListener('click', e => this.onClick(e));
@@ -1852,18 +1857,47 @@ html.native input, html.native textarea, html.native .lesson-body { -webkit-user
       if (!list || !list.length) return;
       const defs = el('defs', {}, this.layerArrows);
       for (const kind of ['best', 'played', 'opp', 'last']) {
-        const m = el('marker', { id: 'ah-' + kind, viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
-        el('path', { d: 'M0 0 L10 5 L0 10 z', class: 'ah ah-' + kind }, m);
+        const m = el('marker', { id: 'ah-' + kind, viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 4.2, markerHeight: 4.2, orient: 'auto-start-reverse' }, defs);
+        el('path', { d: 'M0 0 L10 5 L0 10 z', class: 'ah ah-' + kind, stroke: 'rgba(10,18,14,.55)', 'stroke-width': 1.2 }, m);
       }
+      // the same checker move twice (doubles) is drawn once with a count; arrows over the same ground curve apart
+      const groups = [];
       for (const a of list) {
+        const k = (a.kind || 'best') + ':' + a.from + '>' + a.to;
+        const g = groups.find(x => x.k === k);
+        if (g) g.n++; else groups.push({ k, a, n: 1 });
+      }
+      const lanes = {};
+      const halos = el('g', {}, this.layerArrows), lines = el('g', {}, this.layerArrows), tags = el('g', {}, this.layerArrows);
+      for (const { a, n } of groups) {
+        const kind = a.kind || 'best';
         const p0 = a.from === 25 ? [barX, G.midY - 30] : a.from === -1 ? [barX, G.midY + 30] : spot(a.from);
         const p1 = a.to === 0 ? [G.trayX + 12, G.BOT - 40] : a.to === 25 ? [G.trayX + 12, G.TOP + 40] : spot(a.to);
         const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
         const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
         const len = Math.max(1, Math.hypot(dx, dy));
-        const off = Math.min(40, len * 0.25);
+        // arrows between the same two places (in either direction) take turns bending further out
+        const lk = [a.from, a.to].sort().join('-');
+        const lane = lanes[lk] = (lanes[lk] || 0) + 1;
+        // two arrows into (or out of) the same point bend to opposite sides so they don't sit on top of each other
+        const ek = 'e' + a.to, sk = 's' + a.from;
+        const shared = (lanes[ek] || 0) + (lanes[sk] || 0);
+        lanes[ek] = (lanes[ek] || 0) + 1; lanes[sk] = (lanes[sk] || 0) + 1;
+        const side = (kind === 'played' ? -1 : 1) * (shared % 2 ? -1 : 1);
+        const off = side * (Math.min(40, len * 0.25) + (lane - 1) * 16);
         const cx = mx - dy / len * off, cy = my + dx / len * off;
-        el('path', { d: 'M' + p0[0] + ' ' + p0[1] + ' Q' + cx + ' ' + cy + ' ' + p1[0] + ' ' + p1[1], class: 'arrow arrow-' + (a.kind || 'best'), 'marker-end': 'url(#ah-' + (a.kind || 'best') + ')' }, this.layerArrows);
+        const d = 'M' + p0[0] + ' ' + p0[1] + ' Q' + cx + ' ' + cy + ' ' + p1[0] + ' ' + p1[1];
+        el('path', { d, class: 'arrow-halo' }, halos);
+        el('circle', { cx: p0[0], cy: p0[1], r: 5, class: 'arrow-halo' }, halos);
+        el('circle', { cx: p0[0], cy: p0[1], r: 5, class: 'arrow-from k-' + kind }, lines);
+        el('path', { d, class: 'arrow arrow-' + kind, 'marker-end': 'url(#ah-' + kind + ')' }, lines);
+        if (n > 1) {
+          // label at the middle of the curve
+          const tx = 0.25 * p0[0] + 0.5 * cx + 0.25 * p1[0], ty = 0.25 * p0[1] + 0.5 * cy + 0.25 * p1[1];
+          const t = el('g', { class: 'arrow-n', transform: 'translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')' }, tags);
+          el('rect', { x: -11, y: -8, width: 22, height: 16, rx: 8 }, t);
+          const tt = el('text', { x: 0, y: 3.5, 'text-anchor': 'middle' }, t); tt.textContent = '×' + n;
+        }
       }
       function spot(i) { const x = pointX(i); const top = isTop(i); return [x, top ? G.TOP + 40 : G.BOT - 40]; }
     }
@@ -3353,9 +3387,37 @@ const Compare = {
       if (v === 'best') return `<b>Best</b> <span class="mono">${esc(o.bestName)}</span>${o.bestSum ? ` <span class="muted">· you win ${pct(o.bestSum.win)}</span>` : ''}${diff.length ? ` <span class="muted">· ${diff.length} point${diff.length > 1 ? 's' : ''} differ</span>` : ''}`;
       return `<span class="muted">Before the move.</span>`;
     };
-    const set = (v, animate) => {
+    let run = 0;
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // play a move one checker at a time from the starting position, drawing each arrow as its checker lands
+    const replay = async (steps, kind, my) => {
+      board.marks([]); board.arrows([]);
+      board.setPosition(o.before, false);
+      board.svg.classList.add('slow');
+      await sleep(350);
+      let p = o.before; const arr = [];
+      for (const st of steps) {
+        if (my !== run || !host.isConnected) { board.svg.classList.remove('slow'); return false; }
+        p = applySeq(p, [st]);
+        board.setPosition(p, true);
+        arr.push({ from: st[0], to: st[1], kind });
+        board.arrows(arr.slice());
+        await sleep(750);
+      }
+      board.svg.classList.remove('slow');
+      return my === run;
+    };
+    const set = (v, animate, tapped) => {
       cur = v;
+      const my = ++run;
       host.querySelectorAll('[data-cv]').forEach(b => { const on = b.dataset.cv === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      const steps = v === 'best' ? o.best : v === 'mine' && tapped ? o.mine : null;
+      if (steps && steps.length && animate !== false && !calm) {
+        cap.innerHTML = caption(v);
+        if (o.onView) o.onView(v);
+        replay(steps, v === 'best' ? 'best' : 'played', my).then(done => { if (done) board.marks(diff.map(pt => ({ pt, kind: v }))); });
+        return;
+      }
       const pos = v === 'mine' ? posMine : v === 'best' ? posBest : o.before;
       board.setPosition(pos, animate !== false);
       const arr = [];
@@ -3367,7 +3429,7 @@ const Compare = {
       cap.innerHTML = caption(v);
       if (o.onView) o.onView(v);
     };
-    host.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { clearTimeout(this.tm); FX.tap(); set(b.dataset.cv); });
+    host.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { clearTimeout(this.tm); FX.tap(); set(b.dataset.cv, true, true); });
     set(o.view && views.some(x => x[0] === o.view) ? o.view : views[0][0], o.animateFirst);
     clearTimeout(this.tm);
     if (o.autoBest && posMine && !same && cur === 'mine') this.tm = setTimeout(() => { if (cur === 'mine' && host.isConnected) set('best'); }, o.autoBest);
