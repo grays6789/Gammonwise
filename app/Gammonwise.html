@@ -118,6 +118,7 @@ p { text-wrap: pretty; }
 .group { background: var(--surface); border-radius: var(--r); box-shadow: var(--card-sh); overflow: hidden; }
 .group.pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 11px 14px; position: relative; }
+a.row { padding: 11px 14px; }
 .row + .row::before { content: ''; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--line); }
 button.row:active, a.row:active { background: var(--surface-2); }
 .row.static { cursor: default; }
@@ -530,6 +531,18 @@ td:first-child { font-family: var(--f-mono); font-weight: 600; white-space: nowr
 .az-die.on { background: var(--felt); color: var(--felt-ink); box-shadow: none; }
 .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 650; font-size: 14px; }
 .settings { padding-top: 4px; }
+.docv { padding-top: 8px; padding-bottom: 28px; }
+.docv h1 { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.1; margin: 8px 0 4px; }
+.docv h2 { font-size: 16.5px; margin: 22px 0 4px; }
+.docv p { font-size: 15.5px; line-height: 1.55; margin: 6px 0 0; }
+.docv .lead { color: var(--muted); margin-bottom: 12px; }
+.docv .group { padding: 14px 16px; margin-top: 12px; }
+.docv .group p:first-child { margin-top: 0; }
+.docv .group h3 { font-size: 15.5px; margin: 0 0 4px; }
+.docv a { color: var(--brass-ink); font-weight: 600; }
+.mailcard { display: flex; flex-direction: column; gap: 10px; }
+.mailcard .mono { font-size: 15px; overflow-wrap: anywhere; }
+.mailcard .btn { align-self: flex-start; }
 
 @media (max-width: 380px) {
   .lt h1 { font-size: 32px; }
@@ -5620,6 +5633,8 @@ function spark(vals) {
 /* The iPhone build replaces this default with the repo's own GitHub Pages address (see the TestFlight workflow). */
 const SITE_URL = (() => { try { if (/\.github\.io$/.test(location.hostname)) { const seg = location.pathname.split('/')[1]; return location.origin + '/' + (seg && !/\.html?$/.test(seg) ? seg + '/' : ''); } } catch (e) { } return 'https://jakecanon32-netizen.github.io/gammonwise/'; })();
 const PRIVACY_URL = SITE_URL + 'privacy.html';
+/* Support email: shown in Help and feedback, and copied into the website's support and privacy pages by the build. */
+const SUPPORT_EMAIL = '';
 const SUPPORT_URL = SITE_URL + 'support.html';
 
 const Learn = {
@@ -5775,8 +5790,8 @@ const Settings = {
       <div class="group">
         <div class="row static"><span class="row-main"><span class="row-t">${APP_NAME}</span><span class="row-d">Version ${APP_VERSION}</span></span></div>
         <button class="row" id="s-credits"><span class="row-main"><span class="row-t">Credits and licences</span></span>${icon('chev', 'row-chev')}</button>
-        <a class="row" href="${PRIVACY_URL}" target="_blank" rel="noopener"><span class="row-main"><span class="row-t">Privacy policy</span></span>${icon('chev', 'row-chev')}</a>
-        <a class="row" href="${SUPPORT_URL}" target="_blank" rel="noopener"><span class="row-main"><span class="row-t">Help and feedback</span></span>${icon('chev', 'row-chev')}</a>
+        <button class="row" id="s-privacy"><span class="row-main"><span class="row-t">Privacy policy</span></span>${icon('chev', 'row-chev')}</button>
+        <button class="row" id="s-help"><span class="row-main"><span class="row-t">Help and feedback</span></span>${icon('chev', 'row-chev')}</button>
       </div>
       <p class="small muted foot">${native || window.__OFFLINE ? 'Everything runs on this device. No account, no ads, no tracking. Your progress is stored only on your iPhone.' : 'The engine runs on your device. When you are signed in, your progress is saved to your account.'}</p>
     </section>`;
@@ -5797,6 +5812,8 @@ const Settings = {
     });
     bindChoice(main, 'remTime', TIME_OPTS, async v => { await Reminders.enable(+v); });
     $('#s-credits').onclick = () => credits();
+    $('#s-privacy').onclick = () => { FX.tap(); InfoPages.privacy(); };
+    $('#s-help').onclick = () => { FX.tap(); InfoPages.help(); };
     $('#s-backup').onclick = () => backupSheet();
     $('#s-restore').onclick = () => restoreSheet(() => this.render(main));
     clearInterval(this.syncTick);
@@ -5864,6 +5881,56 @@ function restoreSheet(done) {
     done && done();
   };
 }
+/* Privacy policy and Help, inside the app (the same words are on the website for the App Store listing). */
+const InfoPages = {
+  contact() {
+    if (!SUPPORT_EMAIL) return '';
+    return `<div class="group mailcard"><h3>Contact support</h3><p>You can contact our support at</p><span class="mono">${esc(SUPPORT_EMAIL)}</span>
+      <button class="btn small" data-copy-mail>Copy email address</button></div>`;
+  },
+  bindCopy(main) {
+    const b = main.querySelector('[data-copy-mail]'); if (!b) return;
+    b.onclick = async () => { try { await navigator.clipboard.writeText(SUPPORT_EMAIL); toast('Email address copied'); } catch (e) { toast(SUPPORT_EMAIL); } };
+  },
+  privacy() {
+    Nav.push({ title: 'Privacy policy', render: main => {
+      main.innerHTML = `<section class="docv">
+        <h1>Privacy policy</h1>
+        <p class="lead">${APP_NAME} collects no personal data. Last updated 3 December 2026.</p>
+        <div class="group"><p><b>The short version.</b> No account, no ads, no analytics and no tracking. Your games, lessons and drill progress are stored only on your device. Nothing is sent to us or to anyone else.</p></div>
+        <h2>What the app stores</h2>
+        <p>To remember your progress, ${APP_NAME} saves your settings, finished games, lesson and drill progress, and any opponents you create, in the app's own storage on your device. This data never leaves your device, and deleting the app deletes it.</p>
+        <p>The backgammon engine and all coaching run on your device. The app does not need an internet connection and does not contact any server.</p>
+        <h2>Backup codes</h2>
+        <p>You can copy a backup code of your progress and paste it into another copy of ${APP_NAME}. The code is created on your device and goes only where you paste it. We never see it.</p>
+        <h2>Reminders</h2>
+        <p>If you turn on the daily reminder, the app asks for permission to show notifications and schedules the reminder on your device. No server is involved, and you can turn it off at any time.</p>
+        <h2>Children</h2>
+        <p>${APP_NAME} is suitable for all ages and collects no information from anyone, including children.</p>
+        <h2>Changes</h2>
+        <p>If this policy changes, the new version will appear here with a new date.</p>
+        ${SUPPORT_EMAIL ? `<h2>Contact</h2><p>Questions about privacy? You can contact our support at <span class="mono">${esc(SUPPORT_EMAIL)}</span>.</p>` : ''}
+      </section>`;
+    } });
+  },
+  help() {
+    Nav.push({ title: 'Help and feedback', render: main => {
+      main.innerHTML = `<section class="docv">
+        <h1>Help and feedback</h1>
+        <p class="lead">Questions, bugs or ideas for ${APP_NAME}.</p>
+        ${this.contact()}
+        <h2>Common questions</h2>
+        <div class="group"><h3>How do I move my progress to a new phone?</h3><p>On the old phone, open Settings and copy a backup code. On the new phone, open Settings and restore from it. Progress is merged, so nothing on the new phone is lost.</p></div>
+        <div class="group"><h3>I deleted the app. Can I get my progress back?</h3><p>Progress is stored only on your device, so it is removed with the app. If you saved a backup code first, restore from it after reinstalling.</p></div>
+        <div class="group"><h3>How strong are the bots?</h3><p>Sixteen opponents range from about 875 to 2000 on a FIBS-style rating scale. Each one's strength is set by its measured error rate against the engine.</p></div>
+        <div class="group"><h3>How are moves graded?</h3><p>The engine compares your play with the best play it finds, by how many points per game it costs: Best, Excellent, Good, Inaccuracy, Mistake or Blunder. Cube decisions are graded the same way.</p></div>
+        <div class="group"><h3>Does ${APP_NAME} need the internet?</h3><p>No. Everything, including the engine, runs on your device.</p></div>
+        <div class="group"><h3>Is there real-money play?</h3><p>No. ${APP_NAME} is for learning and practice only. There are no wagers, prizes or purchases.</p></div>
+      </section>`;
+      this.bindCopy(main);
+    } });
+  }
+};
 function credits() {
   const b = sheet(`<h3>Credits and licences</h3>
     <div class="credits">

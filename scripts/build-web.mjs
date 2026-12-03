@@ -6,7 +6,7 @@
 //
 // Settings (environment variables; the GitHub workflows fill in the first two):
 //   GITHUB_REPOSITORY  owner/repo, used to work out the website address
-//   SUPPORT_EMAIL      shown on the support and privacy pages (optional)
+//   SUPPORT_EMAIL      overrides the support email set in the app (const SUPPORT_EMAIL)
 //   SITE_URL           overrides the website address
 //   REQUIRE_FONTS      set to 1 to stop the build if the fonts cannot be bundled (the iPhone workflow does)
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
@@ -22,9 +22,10 @@ if (process.env.GITHUB_REPOSITORY) {
   repoUrl = `https://github.com/${owner}/${repo}`;
 }
 if (site && !site.endsWith('/')) site += '/';
-const email = (process.env.SUPPORT_EMAIL || '').trim();
-
 let html = readFileSync('app/Gammonwise.html', 'utf8');
+// the support email lives in the app (const SUPPORT_EMAIL); an environment variable can override it
+const email = (process.env.SUPPORT_EMAIL || (html.match(/const SUPPORT_EMAIL = '([^']*)'/) || [])[1] || '').trim();
+
 if (site) {
   if (!html.includes(DEFAULT_SITE)) console.warn('Default website address not found in the app; privacy and support links unchanged.');
   html = html.split(DEFAULT_SITE).join(site);
