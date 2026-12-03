@@ -1,0 +1,27 @@
+{
+  "name": "gammonwise",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gammonwise: learn backgammon with rated bots, engine coaching, lessons and drills.",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "ios:add": "npx cap add ios",
+    "ios:assets": "npx capacitor-assets generate --ios --iconBackgroundColor '#17432F' --splashBackgroundColor '#17432F' --splashBackgroundColorDark '#0F3022'",
+    "ios:sync": "npm run build && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/assets": "^3.0.5"
+  }
+}

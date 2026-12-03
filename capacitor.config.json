@@ -1,0 +1,21 @@
+{
+  "appId": "com.gammonwise.app",
+  "appName": "Gammonwise",
+  "webDir": "www",
+  "backgroundColor": "#17432F",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#17432F",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#17432F",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "presentationOptions": ["alert", "sound"]
+    }
+  }
+}

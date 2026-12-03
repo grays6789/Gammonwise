@@ -1,0 +1,17 @@
+:root{color-scheme:light dark;--bg:light-dark(#EDF0EB,#0B120F);--card:light-dark(#FCFDFB,#141D18);--ink:light-dark(#142019,#E5ECE6);--muted:light-dark(#5B695F,#95A49A);--line:light-dark(#D5DCD2,#26342C);--felt:#1D513D;--brass:light-dark(#7A5714,#E2B565)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+header{background:radial-gradient(120% 140% at 30% 0%,#27684E,#143F2D);color:#F2EEDF;padding:28px max(5vw,20px) 30px}
+header a{display:inline-flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font:400 26px/1 Georgia,'Iowan Old Style',serif}
+header img{width:44px;height:44px;border-radius:10px}
+header h1{margin:22px 0 4px;font:400 clamp(32px,6vw,44px)/1.08 Georgia,'Iowan Old Style',serif;text-wrap:balance}
+header p{margin:0;color:#BFD0C4}
+main{max-width:720px;margin:0 auto;padding:28px max(5vw,20px) 60px}
+h2{font-size:20px;margin:34px 0 6px}
+p,li{color:var(--ink)}
+.muted,small{color:var(--muted)}
+a{color:var(--brass)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:0}
+footer{max-width:720px;margin:0 auto;padding:0 max(5vw,20px) 40px;color:var(--muted);font-size:14px}
