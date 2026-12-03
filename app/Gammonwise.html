@@ -4009,7 +4009,7 @@ const Play = {
     if (!useExisting) { G.dice = roll2(); G.botRolled = true; Store.save(); }
     this.justRolled = !useExisting; // the opening roll's dice are already on the board: no second roll animation
     this.drawDice(); this.decorate();
-    if (this.visible()) FX.roll();
+    if (this.visible() && !useExisting) FX.roll();
     await sleep(600 / speed);
     if (!alive()) return;
     const m = await Eng.q('botMove', { pos: bpos, d1: G.dice[0], d2: G.dice[1], level: G.bot, L: G.L });
