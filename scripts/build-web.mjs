@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 
 const DEFAULT_SITE = 'https://jakecanon32-netizen.github.io/gammonwise/';
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;600;700&display=swap';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;600;700&display=swap';
 
 let site = process.env.SITE_URL || '';
 let repoUrl = '';

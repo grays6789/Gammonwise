@@ -2,9 +2,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
 header{background:radial-gradient(120% 140% at 30% 0%,#27684E,#143F2D);color:#F2EEDF;padding:28px max(5vw,20px) 30px}
-header a{display:inline-flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font:400 26px/1 Georgia,'Iowan Old Style',serif}
+header a{display:inline-flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font:800 24px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-.02em}
 header img{width:44px;height:44px;border-radius:10px}
-header h1{margin:22px 0 4px;font:400 clamp(32px,6vw,44px)/1.08 Georgia,'Iowan Old Style',serif;text-wrap:balance}
+header h1{margin:22px 0 4px;font:800 clamp(30px,6vw,40px)/1.08 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:-.025em;text-wrap:balance}
 header p{margin:0;color:#BFD0C4}
 main{max-width:720px;margin:0 auto;padding:28px max(5vw,20px) 60px}
 h2{font-size:20px;margin:34px 0 6px}
