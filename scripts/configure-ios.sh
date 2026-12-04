@@ -21,4 +21,22 @@ sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' "$PB
 # Versions come from build settings, so the workflow can set them per build
 pb "Set :CFBundleShortVersionString \$(MARKETING_VERSION)"
 pb "Set :CFBundleVersion \$(CURRENT_PROJECT_VERSION)"
+
+
+# Privacy manifest (Apple requires one; it declares no tracking, no data collected, UserDefaults for app settings)
+cp ios-extra/PrivacyInfo.xcprivacy ios/App/App/PrivacyInfo.xcprivacy
+if ! grep -q "PrivacyInfo.xcprivacy" "$PBX"; then
+  ruby -e "require 'xcodeproj'" 2>/dev/null || gem install xcodeproj --user-install --no-document >/dev/null
+  ruby -e '
+    begin; require "xcodeproj"; rescue LoadError; Gem.paths = { "GEM_HOME" => Gem.user_dir }; require "xcodeproj"; end
+    p = Xcodeproj::Project.open("ios/App/App.xcodeproj")
+    t = p.targets.find { |x| x.name == "App" }
+    g = p.main_group["App"] || p.main_group
+    ref = g.new_reference("PrivacyInfo.xcprivacy")
+    t.resources_build_phase.add_file_reference(ref, true)
+    p.save
+    puts "Privacy manifest added to the Xcode project."'
+else
+  echo "Privacy manifest already in the Xcode project."
+fi
 echo "iOS project configured."
