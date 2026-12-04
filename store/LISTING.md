@@ -27,7 +27,7 @@ Learn backgammon the way strong players do: play rated bots, get every move grad
 Gammonwise is a backgammon coach in your pocket. Play, get honest feedback on every move from a strong engine, and practise exactly what you get wrong, all on your phone, with no internet needed.
 
 PLAY 16 RATED OPPONENTS
-From Pip, who learned the rules this morning, to Apex, the full-strength engine. Each bot has its own style and a rating from about 875 to 2000, so you always have someone just above your level. Make your own opponents, play a friend on one phone, try classic scenarios or Nackgammon.
+From Pip, who learned the rules this morning, to Apex, the full-strength engine. Each bot has its own style and an estimated rating from about 720 to 2200, so you always have someone just above your level. Make your own opponents, play a friend on one phone, try classic scenarios or Nackgammon.
 
 A COACH ON EVERY MOVE
 Every checker play and cube decision is graded, from Best to Blunder. When there is a better move, Gammonwise shows it on the board, flips between your move and the best one, and explains the difference in plain language: the point you could have made, the shot you left, the anchor you gave up.
