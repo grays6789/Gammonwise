@@ -121,6 +121,8 @@ async def raw_shots(browser):
 
     # 3. review: play a whole game, then open its review at the Luck vs skill section
     pg = await page(browser, seed=11)
+    # no cube in this game, so the review shows checker play and luck rather than a list of cube decisions
+    await pg.evaluate("Object.assign(Store.s.settings, { cube: false }); Store.save();")
     await pg.click('.nav button[data-tab="play"]'); await pg.wait_for_timeout(400)
     await pg.click('button.row.bot.sug'); await pg.wait_for_timeout(700)
     await pg.locator('#sheet button', has_text='Play').first.click(); await pg.wait_for_timeout(2500)
