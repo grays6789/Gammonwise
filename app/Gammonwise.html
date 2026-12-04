@@ -566,7 +566,8 @@ td:first-child { font-family: var(--f-mono); font-weight: 600; white-space: nowr
 .docv a { color: var(--brass-ink); font-weight: 600; }
 .mailcard { display: flex; flex-direction: column; gap: 10px; }
 .mailcard .mono { font-size: 15px; overflow-wrap: anywhere; }
-.mailcard .btn { align-self: flex-start; }
+.mail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mailcard a.btn { text-decoration: none; }
 
 @media (max-width: 380px) {
   .lt h1 { font-size: 32px; }
@@ -5739,7 +5740,7 @@ function spark(vals) {
 const SITE_URL = (() => { try { if (/\.github\.io$/.test(location.hostname)) { const seg = location.pathname.split('/')[1]; return location.origin + '/' + (seg && !/\.html?$/.test(seg) ? seg + '/' : ''); } } catch (e) { } return 'https://jakecanon32-netizen.github.io/gammonwise/'; })();
 const PRIVACY_URL = SITE_URL + 'privacy.html';
 /* Support email: shown in Help and feedback, and copied into the website's support and privacy pages by the build. */
-const SUPPORT_EMAIL = '';
+const SUPPORT_EMAIL = 'gammonwise@protonmail.com';
 const SUPPORT_URL = SITE_URL + 'support.html';
 
 const Learn = {
@@ -6016,7 +6017,7 @@ const InfoPages = {
   contact() {
     if (!SUPPORT_EMAIL) return '';
     return `<div class="group mailcard"><h3>Contact support</h3><p>You can contact our support at</p><span class="mono">${esc(SUPPORT_EMAIL)}</span>
-      <button class="btn small" data-copy-mail>Copy email address</button></div>`;
+      <div class="mail-actions"><a class="btn small primary" href="mailto:${esc(SUPPORT_EMAIL)}?subject=${encodeURIComponent(APP_NAME + ' support')}">Email support</a><button class="btn small" data-copy-mail>Copy address</button></div></div>`;
   },
   bindCopy(main) {
     const b = main.querySelector('[data-copy-mail]'); if (!b) return;
