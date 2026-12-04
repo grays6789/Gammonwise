@@ -617,10 +617,35 @@ td:first-child { font-family: var(--f-mono); font-weight: 600; white-space: nowr
 .tr-priv { display: grid; gap: 10px; width: min(340px, 100%); }
 .tr-priv div { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 14px; background: rgba(247, 242, 230, .1); border: 1px solid rgba(247, 242, 230, .16); font-weight: 600; }
 .tr-priv svg { width: 22px; height: 22px; flex: none; stroke: #D3A04A; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tr-in { animation: tr-up .5s ease both; }
+.tr-slide:first-child .tr-in { animation: tr-up .5s ease both; }
 @keyframes tr-up { from { opacity: 0; transform: translateY(14px); } }
 @media (min-width: 760px) { .tr-skip { background: var(--surface-2); color: var(--ink); } .tr-foot { left: 52%; background: none; padding-left: 48px; } .tr-slide { flex-direction: row; } .tr-stage { height: auto; flex: 1 1 52%; } .tr-stage::after { display: none; } .tr-copy { flex: 1 1 48%; align-self: center; padding: 40px 48px 120px; } }
-@media (prefers-reduced-motion: reduce) { .tr-in { animation: none; } #tour { transition: none; } .tr-track { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .tr-slide .tr-in { animation: none; } #tour { transition: none; } .tr-track { scroll-behavior: auto; } }
+/* ---------- In-game guide: a spotlight and a tip that walk a first game, one step at a time ---------- */
+#guide { position: fixed; inset: 0; z-index: 850; pointer-events: none; font-family: var(--f-body); }
+.gd-ring { position: fixed; border-radius: 16px; border: 3px solid #D3A04A; box-shadow: 0 0 0 9999px rgba(6, 14, 10, .52); transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease, opacity .2s ease; pointer-events: none; }
+.gd-ring.off { opacity: 0; }
+.gd-ring.full { box-shadow: 0 0 0 9999px rgba(6, 14, 10, .62); border-color: transparent; }
+.gd-tip { position: fixed; width: min(330px, calc(100vw - 24px)); padding: 15px 16px 13px; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 18px 44px rgba(0, 0, 0, .38); pointer-events: auto; transition: left .25s ease, top .25s ease, opacity .2s ease; }
+.gd-tip.off { opacity: 0; pointer-events: none; }
+.gd-tip::before { content: ''; position: absolute; left: var(--cx, 50%); width: 16px; height: 16px; margin-left: -8px; background: var(--surface); transform: rotate(45deg); border-radius: 3px; }
+.gd-tip.below::before { top: -7px; } .gd-tip.above::before { bottom: -7px; } .gd-tip.mid::before { display: none; }
+.gd-k { display: flex; justify-content: space-between; align-items: center; font: 700 12px/1 var(--f-body); letter-spacing: .05em; color: var(--brass-ink); margin-bottom: 7px; text-transform: uppercase; }
+.gd-skip { border: 0; background: none; color: var(--muted); font: 600 13px var(--f-body); padding: 8px 4px; margin: -8px -4px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.gd-t { font: 800 18px/1.2 var(--f-display); letter-spacing: -.015em; margin: 0 0 5px; }
+.gd-p { font-size: 15px; line-height: 1.45; margin: 0; }
+.gd-do { display: flex; align-items: center; gap: 8px; margin-top: 10px; font: 700 13.5px var(--f-body); color: var(--brass-ink); }
+.gd-do i { width: 8px; height: 8px; border-radius: 50%; background: #D3A04A; animation: gd-pulse 1.2s ease-in-out infinite; }
+.gd-btns { display: flex; justify-content: flex-end; margin-top: 12px; }
+.gd-btns .btn { min-height: 42px; padding: 0 20px; }
+.gd-arrow { position: fixed; width: 34px; height: 34px; margin-left: -17px; pointer-events: none; animation: gd-bob 1s ease-in-out infinite; transition: left .25s ease, top .25s ease, opacity .2s ease; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .4)); }
+.gd-arrow.off { opacity: 0; }
+.gd-arrow svg { width: 100%; height: 100%; }
+.gd-arrow.up { animation-name: gd-bob-up; }
+@keyframes gd-bob { 50% { transform: translateY(7px); } }
+@keyframes gd-bob-up { 50% { transform: translateY(-7px); } }
+@keyframes gd-pulse { 50% { opacity: .3; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .gd-arrow, .gd-do i { animation: none; } .gd-ring, .gd-tip, .gd-arrow { transition: none; } }
 .settings { padding-top: 4px; }
 .docv { padding-top: 8px; padding-bottom: 28px; }
 .docv h1 { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.1; margin: 8px 0 4px; }
@@ -3831,6 +3856,7 @@ const Play = {
     if (!BG.LEVELS[level]) Store.s.current.L = oppL(level); // Echo or an opponent you made: keep its settings with the game
     if (opts.scen) Store.s.current.scen = { id: opts.scen.id, t: opts.scen.t }; // a scenario: you roll first from a set position
     if (opts.nack) Store.s.current.nack = true;
+    if (opts.tut) { Store.s.current.tut = true; Store.s.current.coach = 'live'; }
     this.staged = []; this.stagedPos = null; this.lastFb = null; this.lastBot = null; this.hintArrows = null; this.lastBotArrows = null; this.review = null; this.missedDbl = null;
     Store.save();
     if (this.visible()) { render(); this.resume(); } else this.open();
@@ -3839,6 +3865,7 @@ const Play = {
     const G = this.G, gen = this.gen;
     let h, b;
     do { h = rnd6(); b = rnd6(); } while (h === b);
+    if (G.tut && h < b) [h, b] = [b, h]; // the guided first game: you start
     G.opening = [h, b];
     G.dice = [Math.max(h, b), Math.min(h, b)];
     G.turn = h > b ? 'h' : 'b';
@@ -5973,6 +6000,7 @@ const Settings = {
       <div class="group">
         <div class="row static"><span class="row-main"><span class="row-t">${APP_NAME}</span><span class="row-d">Version ${APP_VERSION}</span></span></div>
         <button class="row" id="s-tour"><span class="row-main"><span class="row-t">App tour</span><span class="row-d">A quick walk through everything ${APP_NAME} does.</span></span>${icon('chev', 'row-chev')}</button>
+        <button class="row" id="s-guide"><span class="row-main"><span class="row-t">Game tutorial</span><span class="row-d">Play a short guided game against Pip.</span></span>${icon('chev', 'row-chev')}</button>
         <button class="row" id="s-credits"><span class="row-main"><span class="row-t">Credits and licences</span></span>${icon('chev', 'row-chev')}</button>
         <button class="row" id="s-privacy"><span class="row-main"><span class="row-t">Privacy policy</span></span>${icon('chev', 'row-chev')}</button>
         <button class="row" id="s-help"><span class="row-main"><span class="row-t">Help and feedback</span></span>${icon('chev', 'row-chev')}</button>
@@ -5997,6 +6025,7 @@ const Settings = {
     bindChoice(main, 'remTime', TIME_OPTS, async v => { await Reminders.enable(+v); });
     $('#s-credits').onclick = () => credits();
     $('#s-tour').onclick = () => { FX.tap(); Tour.open(); };
+    $('#s-guide').onclick = () => { FX.tap(); Nav.leaveAll(); Guide.begin(); };
     $('#s-privacy').onclick = () => { FX.tap(); InfoPages.privacy(); };
     $('#s-help').onclick = () => { FX.tap(); InfoPages.help(); };
     $('#s-backup').onclick = () => backupSheet();
@@ -6092,7 +6121,7 @@ const Tour = {
         stage: `<div class="tr-tiles tr-in"><div><b>Daily mix</b><span>Ten positions, weighted to your weak spots</span></div><div><b>990</b><span>Puzzles by theme</span></div><div><b>275</b><span>Double or take?</span></div><div><b>Your games</b><span>Mistake bank</span></div><div><b>Pip count</b><span>Timed drills</span></div></div>` },
       { k: 'Progress', h: 'Watch your rating climb', p: ['Your estimated rating comes from your error rate, on the scale serious players use. Your plan turns it into clear next steps and ticks them off as you go.'],
         stage: `<div class="tr-rating tr-in"><b>1692</b><span>Intermediate · example</span><div class="tr-steps"><div>Beat ${esc(pick('Sunny').name)}</div><div>Finish the Foundations lessons</div><div>Fix 15 positions from your mistake bank</div></div></div>` },
-      { k: 'Ready', h: 'Private, and it works offline', p: ['No account, no ads and no tracking. The engine runs on your device, and your progress stays with you.'], last: true,
+      { k: 'Ready', h: 'Private, and it works offline', p: ['No account, no ads and no tracking. The engine runs on your device, and your progress stays with you. Next, play a short guided game to see it all in action.'], last: true,
         stage: `<div class="tr-priv tr-in"><div>${icon('<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/>')}No account needed</div><div>${icon('<path d="M3 12h4l3 8 4-16 3 8h4"/>')}No ads, no tracking</div><div>${icon('<path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M8.5 12.5a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="17" r="1.6"/>')}Works without internet</div></div>` }
     ];
   },
@@ -6106,7 +6135,7 @@ const Tour = {
         <div class="tr-stage">${s.stage}</div>
         <div class="tr-copy"><p class="tr-k">${esc(s.k.toUpperCase())}</p><h2>${esc(s.h)}</h2>${s.p.map(x => `<p>${x}</p>`).join('')}
           ${s.pts ? `<ul class="tr-points">${s.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-          ${s.last ? `<div class="tr-final"><button class="btn primary big" data-go="learn">Start with the basics</button><button class="btn big" data-go="play">I know the rules: play a game</button></div>` : ''}</div>
+          ${s.last ? `<div class="tr-final"><button class="btn primary big" data-go="guide">Play your first game, guided</button><button class="btn big" data-go="learn">Start with the basics lesson</button></div>` : ''}</div>
       </section>`).join('')}</div>
       <div class="tr-foot"><div class="tr-dots" role="tablist">${sl.map((s, i) => `<button role="tab" aria-label="Go to ${esc(s.k)}" data-dot="${i}"></button>`).join('')}</div>
         <div class="tr-nav"><button class="btn" id="tr-back">Back</button><button class="btn primary" id="tr-next">Next</button></div></div>`;
@@ -6128,7 +6157,6 @@ const Tour = {
       $('#tr-back', t).style.visibility = i ? 'visible' : 'hidden';
       $('#tr-next', t).style.visibility = i < n - 1 ? 'visible' : 'hidden';
       $('#tr-skip', t).style.visibility = i < n - 1 ? 'visible' : 'hidden';
-      const st = track.children[i] && track.children[i].querySelector('.tr-in'); if (st) { st.style.animation = 'none'; void st.offsetWidth; st.style.animation = ''; }
     };
     track.addEventListener('scroll', () => { clearTimeout(this.st); this.st = setTimeout(sync, 60); }, { passive: true });
     window.addEventListener('resize', this.onResize = () => go(cur));
@@ -6136,7 +6164,7 @@ const Tour = {
     $('#tr-back', t).onclick = () => { FX.tap(); go(cur - 1); };
     $$('[data-dot]', t).forEach(d => d.onclick = () => go(+d.dataset.dot));
     $('#tr-skip', t).onclick = () => this.close();
-    $$('[data-go]', t).forEach(b => b.onclick = () => { FX.tap(); const to = b.dataset.go; this.close(() => { if (to === 'learn') { Nav.go('learn'); Learn.open('rules'); } else Nav.go('play'); }); });
+    $$('[data-go]', t).forEach(b => b.onclick = () => { FX.tap(); const to = b.dataset.go; this.close(() => { if (to === 'learn') { Nav.go('learn'); Learn.open('rules'); } else if (to === 'guide') Guide.begin(); else Nav.go('play'); }); });
     this.onKey = e => { if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'Escape') this.close(); };
     document.addEventListener('keydown', this.onKey);
     sync();
@@ -6147,6 +6175,138 @@ const Tour = {
     document.removeEventListener('keydown', this.onKey); window.removeEventListener('resize', this.onResize);
     t.classList.remove('open'); setTimeout(() => t.remove(), 320);
     if (then) then();
+  }
+};
+/* In-game guide: walks a first game against Pip, one spotlighted step at a time, for about three turns.
+   Started from the end of the app tour, or from Settings > Game tutorial. */
+const Guide = {
+  i: 0, timer: null, on: false,
+  begin() {
+    Store.s.flags.guide = 1; Store.save();
+    const pip = BG.LEVELS.findIndex(L => L.name === 'Pip');
+    Nav.go('play');
+    Play.newGame(pip < 0 ? 0 : pip, false, { tut: true });
+    setTimeout(() => this.start(), 400);
+  },
+  G() { return Play.G; },
+  myMove() { const G = this.G(); return G && G.turn === 'h' && G.phase === 'move' && !!Play.seqs && !Play.busy; },
+  moveDone() { const G = this.G(); return !G || G.phase !== 'move' || G.turn !== 'h' || Play.checking; },
+  diceRect() {
+    const ds = $$('#board-host .die-g'); if (!ds.length) return null;
+    const rs = ds.map(d => d.getBoundingClientRect());
+    return { left: Math.min(...rs.map(r => r.left)), top: Math.min(...rs.map(r => r.top)), right: Math.max(...rs.map(r => r.right)), bottom: Math.max(...rs.map(r => r.bottom)) };
+  },
+  steps() {
+    const opp = () => { const G = this.G(); return G ? gL(G).name : 'Pip'; };
+    return [
+      { when: () => this.myMove(), at: '#board-host', t: 'Your board', p: 'You play the light checkers. Move them counter-clockwise, round to your home board at the bottom right, then bear them all off to win.' },
+      { at: () => this.diceRect(), t: 'The opening roll', p: () => `You and ${esc(opp())} each rolled one die. You rolled higher, so you move first using both numbers. The higher die is always shown first.` },
+      { at: '#board-host', t: 'Make your move', p: 'Tap a checker to move it by the die outlined in gold. Tap the dice to swap which number goes first. Greyed-out dice can’t be played.', act: 'Play both dice', until: () => { const G = this.G(); return !G || G.phase !== 'move' || (Play.staged.length >= Play.maxLen); } },
+      { at: '[data-act=done]', t: 'Lock it in', p: 'Tap Done to finish your turn. The arrow button beside it takes a move back, and the bulb shows the engine’s top moves.', act: 'Tap Done', until: () => this.moveDone() },
+      { when: () => { const G = this.G(); return !G || !Play.checking; }, at: '#g-panel', t: 'Your coach', p: () => { const G = this.G(); return G && G.phase === 'review' ? 'Every move is graded. This one cost points, so the game pauses: switch between Your move, Best move and Start to see the difference, then tap Continue.' : 'Every move is graded, from Best to Blunder. When there is a better play, the coach shows it on the board and explains why.'; }, act: () => { const G = this.G(); return G && G.phase === 'review' ? 'Tap Continue' : ''; }, until: () => { const G = this.G(); return G && G.phase === 'review' ? false : null; }, untilReview: true },
+      { when: () => { const G = this.G(); return G && G.turn === 'h' && G.phase === 'preroll' && !Play.busy; }, at: '[data-act=roll]', t: 'Your turn to roll', p: 'Tap Roll dice. The Double button beside it offers your opponent the doubling cube: you can only do that before you roll.', act: 'Tap Roll dice', until: () => { const G = this.G(); return !G || G.phase !== 'preroll'; } },
+      { when: () => this.myMove(), at: '#board-host', t: 'Your second move', p: 'Same as before: play both dice, then tap Done.', act: 'Move, then tap Done', until: () => this.moveDone() },
+      { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: '[data-act=menu]', t: 'Coaching settings', p: 'Open game options to choose how much help you get: Warn me (stops you before mistakes), Live (grades each move) or Silent (review at the end). You can also choose when the game pauses to show the best move.' },
+      { when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy; }, at: () => $('[data-act=roll]') || $('#board-host'), t: 'One more on your own', p: 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.', act: 'Roll, move, tap Done', until: () => { const G = this.G(); return !G || (G.turn === 'h' && G.phase === 'move' && Play.checking) || (G.turn !== 'h') || (G.phase === 'review'); } },
+      { when: () => { const G = this.G(); return !G || !Play.checking; }, at: null, t: 'You’re ready', p: () => `Finish this game against ${esc(opp())}, or leave with the arrow at the top left: the game is saved. Tap an opponent’s name to see their profile. After it ends, open the review to see every decision graded and whether skill or luck decided it.`, last: true }
+    ];
+  },
+  start() {
+    this.stop(true);
+    this.list = this.steps(); this.i = 0; this.on = true;
+    const g = document.createElement('div'); g.id = 'guide';
+    g.innerHTML = `<div class="gd-ring off"></div><div class="gd-arrow off"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31 L5 17 h7 V3 h10 v14 h7 z" fill="#D3A04A" stroke="#7A5714" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+      <div class="gd-tip off" role="dialog" aria-live="polite"><div class="gd-k"><span class="gd-n"></span><button class="gd-skip">Skip tutorial</button></div><p class="gd-t"></p><p class="gd-p"></p><div class="gd-do" hidden><i></i><span></span></div><div class="gd-btns" hidden><button class="btn primary gd-next">Next</button></div></div>`;
+    document.body.appendChild(g);
+    $('.gd-skip', g).onclick = () => this.stop();
+    $('.gd-next', g).onclick = () => { FX.tap(); this.advance(); };
+    this.shown = -1;
+    this.timer = setInterval(() => this.tick(), 120);
+    window.addEventListener('resize', this.onRs = () => this.place());
+  },
+  cur() { return this.list[this.i]; },
+  val(v) { return typeof v === 'function' ? v() : v; },
+  advance() { this.i++; this.shown = -1; if (this.i >= this.list.length) this.stop(); },
+  tick() {
+    if (!this.on) return;
+    if (!Play.visible() || !Play.G) { this.stop(); return; }
+    const s = this.cur(); if (!s) return this.stop();
+    if (s.skipIf && this.shown !== this.i && s.skipIf()) { this.advance(); return; }
+    const ready = !s.when || s.when();
+    if (this.shown !== this.i) {
+      if (!ready) { this.hide(); return; }
+      this.show();
+    }
+    // steps that wait for the player to do something
+    if (s.untilReview) {
+      const G = Play.G;
+      if (G.phase === 'review') { this.sawReview = true; this.fill(); }
+      else if (this.sawReview) { this.sawReview = false; this.advance(); return; }
+    } else if (s.until && s.until()) { this.advance(); return; }
+    this.place();
+  },
+  show() {
+    const s = this.cur(), g = $('#guide'); if (!g) return;
+    this.shown = this.i;
+    this.fill();
+    $('.gd-tip', g).classList.remove('off');
+    this.place();
+  },
+  fill() {
+    const s = this.cur(), g = $('#guide'); if (!g) return;
+    const act = this.val(s.act);
+    const waits = !!act || (s.untilReview && Play.G && Play.G.phase === 'review');
+    $('.gd-n', g).textContent = 'Tutorial · ' + (this.i + 1) + ' of ' + this.list.length;
+    $('.gd-t', g).innerHTML = this.val(s.t);
+    $('.gd-p', g).innerHTML = this.val(s.p);
+    const d = $('.gd-do', g); d.hidden = !act; if (act) $('span', d).textContent = act;
+    $('.gd-btns', g).hidden = waits;
+    $('.gd-next', g).textContent = s.last ? 'Start playing' : 'Next';
+  },
+  hide() { const g = $('#guide'); if (!g) return; $$('.gd-ring, .gd-tip, .gd-arrow', g).forEach(x => x.classList.add('off')); },
+  rectOf(at) {
+    const v = typeof at === 'function' ? at() : at;
+    if (!v) return null;
+    const r = v.getBoundingClientRect ? v.getBoundingClientRect() : typeof v === 'string' ? ($(v) ? $(v).getBoundingClientRect() : null) : v;
+    return r && (r.right - r.left) > 0 ? r : null;
+  },
+  place() {
+    const g = $('#guide'); if (!g || this.shown !== this.i) return;
+    const s = this.cur(), ring = $('.gd-ring', g), tip = $('.gd-tip', g), arr = $('.gd-arrow', g);
+    const r = this.rectOf(s.at), vw = innerWidth, vh = innerHeight, pad = 6;
+    const th = tip.offsetHeight, tw = tip.offsetWidth;
+    if (!r) {
+      ring.classList.remove('off'); ring.classList.add('full'); Object.assign(ring.style, { left: vw / 2 + 'px', top: vh / 2 + 'px', width: '0px', height: '0px' });
+      tip.className = 'gd-tip mid'; tip.style.left = Math.round((vw - tw) / 2) + 'px'; tip.style.top = Math.round((vh - th) / 2) + 'px';
+      arr.classList.add('off'); return;
+    }
+    ring.classList.remove('off', 'full');
+    Object.assign(ring.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.right - r.left + 2 * pad) + 'px', height: (r.bottom - r.top + 2 * pad) + 'px' });
+    const below = vh - r.bottom, above = r.top, gap = 18;
+    let top, cls;
+    if (below >= th + gap + 10 || below >= above) { top = Math.min(vh - th - 10, r.bottom + pad + gap); cls = 'below'; }
+    else { top = Math.max(10, r.top - pad - gap - th); cls = 'above'; }
+    const cx = (r.left + r.right) / 2;
+    const left = Math.max(12, Math.min(vw - tw - 12, cx - tw / 2));
+    tip.className = 'gd-tip ' + cls; tip.style.left = Math.round(left) + 'px'; tip.style.top = Math.round(top) + 'px';
+    tip.style.setProperty('--cx', Math.max(22, Math.min(tw - 22, cx - left)) + 'px');
+    // the bouncing arrow points at the target when there is something to do there
+    const act = this.val(s.act);
+    if (act && (r.bottom - r.top) < vh * 0.5) {
+      arr.classList.remove('off');
+      const up = cls === 'above' ? false : true;
+      arr.classList.toggle('up', up);
+      arr.style.transform = '';
+      arr.querySelector('svg').style.transform = up ? 'rotate(180deg)' : '';
+      arr.style.left = Math.round(cx) + 'px';
+      arr.style.top = Math.round(up ? r.bottom + pad + 2 : r.top - pad - 36) + 'px';
+      if (up) tip.style.top = Math.round(Math.min(vh - th - 10, r.bottom + pad + 44)) + 'px';
+    } else arr.classList.add('off');
+  },
+  stop(quiet) {
+    clearInterval(this.timer); this.timer = null; this.on = false;
+    if (this.onRs) window.removeEventListener('resize', this.onRs);
+    const g = $('#guide'); if (g) g.remove();
   }
 };
 /* "What the numbers mean": opened from any ? next to an equity number, and from Help. */
