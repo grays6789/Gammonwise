@@ -1,0 +1,39 @@
+# Makes the App Store screenshots (6.9-inch iPhone, 1320 x 2868) from the current app, with the real fonts,
+# and commits them to store/screenshots/. Run it from the Actions tab after changing the app.
+name: App Store screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the app with its fonts
+        run: node scripts/build-web.mjs
+        env:
+          REQUIRE_FONTS: '1'
+      - name: Install the browser
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: Take the screenshots
+        run: python scripts/screenshots.py
+      - name: Commit them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/screenshots
+          git diff --cached --quiet || git commit -m "App Store screenshots"
+          git push
