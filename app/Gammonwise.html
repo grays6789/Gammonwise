@@ -3929,7 +3929,7 @@ const Play = {
     if (a === 'lobby') { Nav.pop(); if (Nav.tab !== 'play') Nav.go('play'); return; }
     if (this.busy) return;
     if (a === 'roll') return this.humanRoll();
-    if (a === 'double') return this.humanDouble();
+    if (a === 'double') { if (this.G && this.G.tut && typeof Guide !== 'undefined' && Guide.on) { FX.tap(); return; } return this.humanDouble(); }
     if (a === 'undo') return this.undoStaged();
     if (a === 'done') return this.humanDone();
     if (a === 'hint') return this.showHint();
@@ -6237,7 +6237,7 @@ const Guide = {
       Object.assign({ when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy && !sheetOpen(); } },
         { at: () => $('[data-act=roll]') || (this.complete() ? '[data-act=done]' : '#board-host'), t: () => $('[data-act=roll]') ? 'One more on your own' : this.complete() ? 'Now tap Done' : 'Your third move', p: () => $('[data-act=roll]') ? 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.' : this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : 'Tap checkers to play both dice.', act: () => $('[data-act=roll]') ? 'Tap Roll dice' : this.complete() ? 'Tap Done' : 'Play both dice', until: () => { const G = this.G(); return !G || G.turn !== 'h'; } }),
       { cube: true, when: myRoll, onShow: () => Play.renderActions(), at: '#board-host .cube-g', t: 'The doubling cube', p: 'This is the doubling cube. It starts in the middle showing 64, which just means the game is worth 1 point. Each double raises the stakes and hands the cube to the other player: only they can double next.' },
-      { cube: true, skipIf: () => !$('[data-act=double]'), when: myRoll, at: '[data-act=double]', glow: '[data-act=double]', t: 'How to double', p: () => `Before you roll, this button offers a double. ${esc(opp())} then <b>takes</b> and plays on for twice the points, or <b>passes</b> and loses 1 point now. When you’re the one doubled, you choose Take or Pass the same way. The Learn tab has lessons on when to do which.`, act: 'Tap Double, or Roll dice to play on', until: () => { const G = this.G(); return !G || G.phase !== 'preroll' || G.turn !== 'h'; } },
+      { cube: true, skipIf: () => !$('[data-act=double]'), when: myRoll, at: '[data-act=double]', glow: '[data-act=double]', t: 'How to double', p: () => `This is where you double. You can only double at the start of your turn, <b>before you roll</b>: once the dice are rolled, the button is gone until your next turn. ${esc(opp())} then <b>takes</b> and plays on for twice the points, or <b>passes</b> and loses 1 point now. When you’re doubled, you choose Take or Pass the same way.`, until: () => { const G = this.G(); return !G || G.phase !== 'preroll' || G.turn !== 'h'; } },
       { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: null, t: 'You’re ready', p: () => `Finish this game against ${esc(opp())}, or leave with the arrow at the top left: the game is saved. Tap an opponent’s name to see their profile. After the game, open the review to see every decision graded and whether skill or luck decided it.`, last: true }
     ];
   },
