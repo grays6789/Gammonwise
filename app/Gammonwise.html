@@ -4174,7 +4174,7 @@ const Play = {
     if (this.maxLen === 0) {
       this.busy = true;
       toast('No legal moves with ' + G.dice.join('-') + '.');
-      setTimeout(() => { if (gen === this.gen) this.commitHuman({ grade: 'forced', label: 'No move', loss: 0, played: 'No move', nMoves: 1, forced: true }); }, 1200);
+      setTimeout(() => { if (gen === this.gen) this.commitHuman({ grade: 'forced', label: 'No move', loss: 0, played: 'No move', nMoves: 1, forced: true }); }, 1700);
       return;
     }
     if (finals.size === 1) {
@@ -4390,6 +4390,7 @@ const Play = {
     if (!alive()) return;
     const m = await Eng.q('botMove', { pos: bpos, d1: G.dice[0], d2: G.dice[1], level: G.bot, L: G.L });
     if (!alive()) return;
+    if (!m.seq.length) { if (this.visible()) toast(gL(G).name + ' can’t move with ' + G.dice.join('-') + '.'); await sleep(1200 / speed); if (!alive()) return; } // blocked: leave the roll up long enough to see
     let hp = toBG(G.pos);
     for (const st of m.seq) {
       const sw = BG.switchSides(hp);
@@ -5825,7 +5826,7 @@ const PATH = (() => {
         { t: 'Get all 15 opening rolls right in the opening drill', check: () => [Object.keys(S().drills.open || {}).length, 15], go: () => Train.openings() },
         Object.assign(lesson('replies'), { t: 'Read: ' + lessonTitle('replies') }),
         Object.assign(drill('reply', 10, () => Train.replies()), { t: 'Answer 10 second-roll positions correctly' }),
-        Object.assign(beat(lv('Max')), { t: 'Beat Max (1375), who hits everything' })
+        Object.assign(beat(lv('Max')), { t: 'Beat Max (' + BG.LEVELS[lv('Max')].elo + '), who hits everything' })
       ]
     },
     {
@@ -5838,8 +5839,8 @@ const PATH = (() => {
         Object.assign(theme('To hit', 10), { t: 'Solve 10 "to hit" puzzles' }),
         Object.assign(theme('Not hitting', 10), { t: 'Solve 10 "not hitting" puzzles' }),
         Object.assign(drill('shot', 8, () => Train.shots()), { t: 'Count the shots correctly 8 times' }),
-        Object.assign(beat(lv('Ivy')), { t: 'Beat Ivy (1520), the prime builder' }),
-        Object.assign(beat(lv('Hugo')), { t: 'Beat Hugo (1580), who leaves almost no shots' }),
+        Object.assign(beat(lv('Ivy')), { t: 'Beat Ivy (' + BG.LEVELS[lv('Ivy')].elo + '), the prime builder' }),
+        Object.assign(beat(lv('Hugo')), { t: 'Beat Hugo (' + BG.LEVELS[lv('Hugo')].elo + '), who leaves almost no shots' }),
         Object.assign(gameUnder(25), { t: 'Finish a game with a PR under 25' })
       ]
     },
@@ -5853,7 +5854,7 @@ const PATH = (() => {
         Object.assign(theme('Priming', 10), { t: 'Solve 10 priming puzzles' }),
         Object.assign(theme('Blitz', 10), { t: 'Solve 10 blitz puzzles' }),
         Object.assign(theme('Back game & holding', 10), { t: 'Solve 10 holding and back-game puzzles' }),
-        Object.assign(beat(lv('Leo')), { t: 'Beat Leo (1640)' }),
+        Object.assign(beat(lv('Leo')), { t: 'Beat Leo (' + BG.LEVELS[lv('Leo')].elo + ')' }),
         Object.assign(beat(lv('Amara')), { t: 'Survive Amara\u2019s blitz and beat her (' + BG.LEVELS[lv('Amara')].elo + ')' }),
         Object.assign(gameUnder(18), { t: 'Finish a game with a PR under 18' })
       ]
@@ -5889,7 +5890,7 @@ const PATH = (() => {
         { t: 'Practise 7 days in a row', check: () => [Math.min(7, dayStreak()), 7], go: () => Train.daily() },
         { t: 'Play 5 games with the coach silent, averaging PR under 12', check: () => { const g = games().filter(x => x.coach === 'silent' && x.n >= 10).slice(0, 5); const avg = g.length ? g.reduce((a, x) => a + x.pr, 0) / g.length : 99; return [g.length >= 5 && avg < 12 ? 5 : Math.min(4, g.filter(x => x.pr < 12).length), 5]; }, go: () => PathNav.play(suggestLevel(), 'silent') },
         Object.assign(beat(lv('Theo')), { t: 'Beat Theo (' + BG.LEVELS[lv('Theo')].elo + ')' }),
-        Object.assign(beat(lv('Viktor')), { t: 'Beat Viktor (1850)' }),
+        Object.assign(beat(lv('Viktor')), { t: 'Beat Viktor (' + BG.LEVELS[lv('Viktor')].elo + ')' }),
         { t: 'Reach an 1890 rating (Advanced)', check: () => { const s = skill(); return [s && !s.provisional && s.rating >= 1890 ? 1 : 0, 1]; }, go: () => PathNav.play(suggestLevel()) }
       ]
     },
@@ -5901,7 +5902,7 @@ const PATH = (() => {
         Object.assign(lesson('cheatsheet'), { t: 'Read: ' + lessonTitle('cheatsheet') }),
         { t: 'Analyse a position from a real game in the analyser', check: () => [(S().flags || {}).analyzer ? 1 : 0, 1], go: () => Analyzer.open() },
         { t: 'Play a two-player game against someone at home, and review it', check: () => [S().family.length ? 1 : 0, 1], go: () => Play.setupPnp() },
-        Object.assign(beat(lv('Mei')), { t: 'Beat Mei (1890)' }),
+        Object.assign(beat(lv('Mei')), { t: 'Beat Mei (' + BG.LEVELS[lv('Mei')].elo + ')' }),
         { t: 'Finish 5 games against Kaito ahead on points', check: () => { const r = S().bots[lv('Kaito')] || { w: 0, l: 0, pts: 0 }; return [r.w + r.l >= 5 && r.pts > 0 ? 1 : 0, 1]; }, go: () => PathNav.play(lv('Kaito'), null, true) },
         Object.assign(beat(lv('Apex')), { t: 'Beat Apex, the full engine' }),
         { t: 'Reach a 2040 rating (Expert)', check: () => { const s = skill(); return [s && !s.provisional && s.rating >= 2040 ? 1 : 0, 1]; }, go: () => PathNav.play(suggestLevel()) }
@@ -6429,8 +6430,31 @@ const Learn = {
     // from the welcome tour: a page of its own (no tabs, no back), whose only way on is the guided first game
     Nav.push({ title: l.unit, solo: !!o.first, render: m => this.renderLesson(m, l, !!o.first) });
   },
+  // what follows a lesson on the Learn map: the unit's boss game if it isn't beaten yet, otherwise the next lesson
+  after(id) {
+    const stops = mapStops(), i = stops.findIndex(x => x.kind === 'lesson' && x.id === id);
+    const nextLesson = id => { const j = window.LESSONS.findIndex(x => x.id === id); return window.LESSONS[j + 1] || null; };
+    if (i < 0) return { next: nextLesson(id), boss: null };
+    const rest = stops.slice(i + 1), ls = rest.find(x => x.kind === 'lesson');
+    const next = ls ? window.LESSONS.find(x => x.id === ls.id) : null;
+    const bs = rest[0] && rest[0].kind === 'boss' && !stopDone(rest[0]) ? bossById(rest[0].id) : null;
+    return { next, boss: bs, unit: MAP_UNITS[stops[i].ui] };
+  },
+  // the boss game as a page of its own, between one unit's lessons and the next
+  bossPage(b, next, unit) {
+    Nav.push({ title: 'Boss game', render: main => {
+      const L = BG.LEVELS[lv(b.who)], rec = Store.s.bots[lv(b.who)] || { w: 0, l: 0 };
+      main.innerHTML = `<article class="lesson-view"><div class="boss-intro">${avatar(lv(b.who), 'lg')}<p class="eyebrow">${unit ? esc(unit.name) + ' · ' : ''}Boss game</p><h2>${esc(b.t)}</h2>
+        <p class="muted">${esc(L.name)} · ${L.elo} · ${esc(L.title)}</p><p>${esc(b.d)}</p>
+        <p class="small muted">You’ve finished this unit’s lessons. Win this game to beat ${esc(L.name)} and move on. ${b.scen ? 'You start from a set position and roll first.' : 'It starts from the opening position.'}${b.cube ? ' The doubling cube is in play.' : ''}${rec.w + rec.l ? ` Your record against ${esc(L.name)}: ${rec.w}–${rec.l}.` : ''}</p></div>
+        <div class="lesson-end"><button class="btn primary big" id="b-play">Play ${esc(L.name)}</button>${next ? `<button class="btn big" id="b-skip">Skip for now</button>` : ''}</div>
+        <p class="small muted">${next ? `Skipping goes on to ${esc(next.title)}. ` : ''}The boss stays on your Learn map until you beat it.</p></article>`;
+      $('#b-play').onclick = () => { FX.tap(); Play.startGame(lv(b.who), { scen: bossScen(b), boss: b.id, cubeOn: b.cube ? true : undefined }); };
+      if (next) $('#b-skip').onclick = () => { FX.tap(); Nav.stack.pop(); this.open(next.id); };
+    } });
+  },
   renderLesson(main, l, first) {
-    const idx = window.LESSONS.indexOf(l), next = window.LESSONS[idx + 1];
+    const idx = window.LESSONS.indexOf(l), aft = this.after(l.id), next = aft.next, gate = first ? null : aft.boss;
     const boards = [], demos = [];
     const html = l.body.map((b, k) => {
       if (b.demo) { demos.push([k, b]); return demoFigure(k, b); }
@@ -6446,8 +6470,8 @@ const Learn = {
     }).join('');
     main.innerHTML = `<article class="lesson-view"><p class="eyebrow">${esc(l.unit)} · ${l.mins} min</p><h1>${esc(l.title)}</h1>${html}
       ${first ? `<div class="lesson-end"><button class="btn primary big" id="l-guide">Play your first game, guided</button></div>
-      <p class="small muted">Next, a short game against Pip that walks you through your first few turns.</p></article>` : `<div class="lesson-end"><button class="btn primary big" id="l-done">${Store.s.lessons[l.id] ? 'Completed ✓' : 'Mark complete'}</button>${next ? `<button class="btn big" id="l-next">Next lesson</button>` : ''}</div>
-      ${next ? `<p class="small muted">Next: ${esc(next.title)}</p>` : ''}</article>`}`;
+      <p class="small muted">Next, a short game against Pip that walks you through your first few turns.</p></article>` : `<div class="lesson-end"><button class="btn primary big" id="l-done">${Store.s.lessons[l.id] ? 'Completed ✓' : 'Mark complete'}</button>${gate ? `<button class="btn big" id="l-next">Boss game</button>` : next ? `<button class="btn big" id="l-next">Next lesson</button>` : ''}</div>
+      ${gate ? `<p class="small muted">Next: the boss game against ${esc(gate.who)}</p>` : next ? `<p class="small muted">Next: ${esc(next.title)}</p>` : ''}</article>`}`;
     boards.forEach(([k, spec]) => { const bv = new BoardView($('#lb-' + k), {}); bv.setPosition(parseSpec(spec), false); bv.cube(1, 0); });
     demos.forEach(([k, b]) => {
       try { new LessonDemo($('#ld-' + k), b); }
@@ -6456,7 +6480,7 @@ const Learn = {
     $$('[data-ex]', main).forEach(btn => btn.onclick = () => startExercise(l.body[+btn.dataset.ex], l));
     if (first) { $('#l-guide').onclick = () => { FX.tap(); if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); } Guide.begin(); }; return; }
     $('#l-done').onclick = () => { if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); FX.good(); } $('#l-done').textContent = 'Completed ✓'; toast('Lesson complete'); };
-    if (next) $('#l-next').onclick = () => { if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); } Nav.stack.pop(); this.open(next.id); };
+    if (next || gate) $('#l-next').onclick = () => { if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); } Nav.stack.pop(); if (gate) this.bossPage(gate, next, aft.unit); else this.open(next.id); };
   }
 };
 function exTitle(b) {
