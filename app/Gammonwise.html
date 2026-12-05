@@ -644,6 +644,8 @@ td:first-child { font-family: var(--f-mono); font-weight: 600; white-space: nowr
 .gd-arrow.up { animation-name: gd-bob-up; }
 @keyframes gd-bob { 50% { transform: translateY(7px); } }
 @keyframes gd-bob-up { 50% { transform: translateY(-7px); } }
+[data-act].gd-glow { animation: gd-glow 1.4s ease-in-out infinite; }
+@keyframes gd-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(211, 160, 74, .75); } 50% { box-shadow: 0 0 0 9px rgba(211, 160, 74, 0); } }
 @keyframes gd-pulse { 50% { opacity: .3; transform: scale(.7); } }
 @media (prefers-reduced-motion: reduce) { .gd-arrow, .gd-do i { animation: none; } .gd-ring, .gd-tip, .gd-arrow { transition: none; } }
 .settings { padding-top: 4px; }
@@ -6190,6 +6192,7 @@ const Guide = {
   },
   G() { return Play.G; },
   myMove() { const G = this.G(); return G && G.turn === 'h' && G.phase === 'move' && !!Play.seqs && !Play.busy; },
+  complete() { const G = this.G(); return G && G.phase === 'move' && Play.maxLen > 0 && Play.staged.length >= Play.maxLen; },
   moveDone() { const G = this.G(); return !G || G.phase !== 'move' || G.turn !== 'h' || Play.checking; },
   diceRect() {
     const ds = $$('#board-host .die-g'); if (!ds.length) return null;
@@ -6203,11 +6206,11 @@ const Guide = {
       { at: () => this.diceRect(), t: 'The opening roll', p: () => `You and ${esc(opp())} each rolled one die. You rolled higher, so you move first using both numbers. The higher die is always shown first.` },
       { at: '#board-host', t: 'Make your move', p: 'Tap a checker to move it by the die outlined in gold. Tap the dice to swap which number goes first. Greyed-out dice can’t be played.', act: 'Play both dice', until: () => { const G = this.G(); return !G || G.phase !== 'move' || (Play.staged.length >= Play.maxLen); } },
       { at: '[data-act=done]', t: 'Lock it in', p: 'Tap Done to finish your turn. The arrow button beside it takes a move back, and the bulb shows the engine’s top moves.', act: 'Tap Done', until: () => this.moveDone() },
-      { when: () => { const G = this.G(); return !G || !Play.checking; }, at: '#g-panel', t: 'Your coach', p: () => { const G = this.G(); return G && G.phase === 'review' ? 'Every move is graded. This one cost points, so the game pauses: switch between Your move, Best move and Start to see the difference, then tap Continue.' : 'Every move is graded, from Best to Blunder. When there is a better play, the coach shows it on the board and explains why.'; }, act: () => { const G = this.G(); return G && G.phase === 'review' ? 'Tap Continue' : ''; }, until: () => { const G = this.G(); return G && G.phase === 'review' ? false : null; }, untilReview: true },
+      { when: () => { const G = this.G(); return !G || !Play.checking; }, at: () => { const G = this.G(); return G && G.phase === 'review' ? ['#g-panel', '#actions'] : '#g-panel'; }, t: 'Your coach', p: () => { const G = this.G(); return G && G.phase === 'review' ? 'Every move is graded. This one cost points, so the game pauses: switch between Your move, Best move and Start to see the difference, then tap Continue.' : 'Every move is graded, from Best to Blunder. When there is a better play, the coach shows it on the board and explains why.'; }, act: () => { const G = this.G(); return G && G.phase === 'review' ? 'Tap Continue' : ''; }, until: () => { const G = this.G(); return G && G.phase === 'review' ? false : null; }, untilReview: true },
       { when: () => { const G = this.G(); return G && G.turn === 'h' && G.phase === 'preroll' && !Play.busy; }, at: '[data-act=roll]', t: 'Your turn to roll', p: 'Tap Roll dice. The Double button beside it offers your opponent the doubling cube: you can only do that before you roll.', act: 'Tap Roll dice', until: () => { const G = this.G(); return !G || G.phase !== 'preroll'; } },
-      { when: () => this.myMove(), at: '#board-host', t: 'Your second move', p: 'Same as before: play both dice, then tap Done.', act: 'Move, then tap Done', until: () => this.moveDone() },
+      { when: () => this.myMove(), at: () => this.complete() ? '[data-act=done]' : '#board-host', t: () => this.complete() ? 'Now tap Done' : 'Your second move', p: () => this.complete() ? 'Both dice are played. Tap Done to finish your turn, or the arrow button to take the move back.' : 'Same as before: tap checkers to play both dice.', act: () => this.complete() ? 'Tap Done' : 'Play both dice', until: () => this.moveDone() },
       { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: '[data-act=menu]', t: 'Coaching settings', p: 'Open game options to choose how much help you get: Warn me (stops you before mistakes), Live (grades each move) or Silent (review at the end). You can also choose when the game pauses to show the best move.' },
-      { when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy; }, at: () => $('[data-act=roll]') || $('#board-host'), t: 'One more on your own', p: 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.', act: 'Roll, move, tap Done', until: () => { const G = this.G(); return !G || (G.turn === 'h' && G.phase === 'move' && Play.checking) || (G.turn !== 'h') || (G.phase === 'review'); } },
+      { when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy; }, at: () => $('[data-act=roll]') || (this.complete() ? '[data-act=done]' : '#board-host'), t: () => this.complete() ? 'Now tap Done' : 'One more on your own', p: () => this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.', act: () => $('[data-act=roll]') ? 'Tap Roll dice' : this.complete() ? 'Tap Done' : 'Play both dice', until: () => { const G = this.G(); return !G || (G.turn === 'h' && G.phase === 'move' && Play.checking) || (G.turn !== 'h') || (G.phase === 'review'); } },
       { when: () => { const G = this.G(); return !G || !Play.checking; }, at: null, t: 'You’re ready', p: () => `Finish this game against ${esc(opp())}, or leave with the arrow at the top left: the game is saved. Tap an opponent’s name to see their profile. After it ends, open the review to see every decision graded and whether skill or luck decided it.`, last: true }
     ];
   },
@@ -6243,6 +6246,11 @@ const Guide = {
       if (G.phase === 'review') { this.sawReview = true; this.fill(); }
       else if (this.sawReview) { this.sawReview = false; this.advance(); return; }
     } else if (s.until && s.until()) { this.advance(); return; }
+    // the button the current step is waiting for gently glows
+    const want = s.untilReview && Play.G.phase === 'review' ? '[data-act=continue]' : this.val(s.act) === 'Tap Done' ? '[data-act=done]' : this.val(s.act) === 'Tap Roll dice' ? '[data-act=roll]' : null;
+    $$('.gd-glow').forEach(b => { if (!want || !b.matches(want)) b.classList.remove('gd-glow'); });
+    if (want) { const b = $(want); if (b) b.classList.add('gd-glow'); }
+    this.fill(); // text that depends on the game (e.g. "Now tap Done") updates as you play
     this.place();
   },
   show() {
@@ -6256,6 +6264,8 @@ const Guide = {
     const s = this.cur(), g = $('#guide'); if (!g) return;
     const act = this.val(s.act);
     const waits = !!act || (s.untilReview && Play.G && Play.G.phase === 'review');
+    const key = [this.i, this.val(s.t), this.val(s.p), act, waits].join('|');
+    if (key === this.lastKey) return; this.lastKey = key;
     $('.gd-n', g).textContent = 'Tutorial · ' + (this.i + 1) + ' of ' + this.list.length;
     $('.gd-t', g).innerHTML = this.val(s.t);
     $('.gd-p', g).innerHTML = this.val(s.p);
@@ -6267,6 +6277,10 @@ const Guide = {
   rectOf(at) {
     const v = typeof at === 'function' ? at() : at;
     if (!v) return null;
+    if (Array.isArray(v)) {
+      const rs = v.map(x => this.rectOf(x)).filter(Boolean); if (!rs.length) return null;
+      return { left: Math.min(...rs.map(r => r.left)), top: Math.min(...rs.map(r => r.top)), right: Math.max(...rs.map(r => r.right)), bottom: Math.max(...rs.map(r => r.bottom)) };
+    }
     const r = v.getBoundingClientRect ? v.getBoundingClientRect() : typeof v === 'string' ? ($(v) ? $(v).getBoundingClientRect() : null) : v;
     return r && (r.right - r.left) > 0 ? r : null;
   },
@@ -6307,6 +6321,7 @@ const Guide = {
     clearInterval(this.timer); this.timer = null; this.on = false;
     if (this.onRs) window.removeEventListener('resize', this.onRs);
     const g = $('#guide'); if (g) g.remove();
+    $$('.gd-glow').forEach(b => b.classList.remove('gd-glow'));
   }
 };
 /* "What the numbers mean": opened from any ? next to an equity number, and from Help. */
