@@ -1,7 +1,8 @@
 // Builds the two copies of the app from app/Gammonwise.html:
 //   www/index.html  -> bundled inside the iPhone app. Fonts are copied into the app, so it works offline
 //                      and never contacts Google Fonts (which keeps the App Store privacy label simple).
-//   site/           -> the public website on GitHub Pages: the app itself, privacy.html and support.html.
+//   site/           -> the public website: a landing page, privacy.html and support.html. The app itself is NOT
+//                      published on the web, so the code can't be copied from the site.
 // The app links to privacy.html and support.html on the website, so that address is filled in here.
 //
 // Settings (environment variables; the GitHub workflows fill in the first two):
@@ -19,7 +20,6 @@ let repoUrl = '';
 if (process.env.GITHUB_REPOSITORY) {
   const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
   if (!site) site = `https://${owner.toLowerCase()}.github.io/${repo}/`;
-  repoUrl = `https://github.com/${owner}/${repo}`;
 }
 if (site && !site.endsWith('/')) site += '/';
 let html = readFileSync('app/Gammonwise.html', 'utf8');
@@ -34,7 +34,6 @@ if (site) {
 // ---- website ----
 rmSync('site', { recursive: true, force: true });
 mkdirSync('site', { recursive: true });
-writeFileSync('site/index.html', html);
 const fill = t => t
   .replaceAll('%%SITE_URL%%', site || './')
   .replaceAll('%%REPO_URL%%', repoUrl)

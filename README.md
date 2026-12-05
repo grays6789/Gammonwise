@@ -10,7 +10,7 @@ scripts/build-web.mjs      makes www/ (inside the iPhone app) and site/ (the web
 scripts/configure-ios.sh   app name, portrait only, iPhone only, export-compliance flag
 .github/workflows/
   ios-testflight.yml       builds the app and uploads it to App Store Connect
-  pages.yml                publishes the website (app, privacy, support) on GitHub Pages
+  pages.yml                publishes the website (landing page, privacy, support) on GitHub Pages; the app itself is not on the web
 store/LISTING.md           everything to paste into App Store Connect
 store/screenshots/         five 6.9-inch iPhone screenshots
 ```
