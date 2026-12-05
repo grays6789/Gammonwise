@@ -266,6 +266,9 @@ button.row:active, a.row:active { background: var(--surface-2); }
 /* ---------- board svg ---------- */
 .board-wrap { width: 100%; max-width: 100%; }
 .board-wrap.mini { max-width: 420px; margin: 0 auto; }
+html, body, button, a, #tour, #tour * { touch-action: manipulation; }
+#tour { -webkit-user-select: none; user-select: none; }
+#app[data-solo="1"] .nav { display: none; }
 .board-svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .b-frame { fill: var(--frame); }
 .b-felt { fill: var(--felt); }
@@ -3903,7 +3906,7 @@ const Play = {
     this.preroll();
   },
   // the guided first game: nobody can double while the tutorial is on (or in the first six turns each), so it can't end early
-  tutLock() { const G = this.G; return !!(G && G.tut && ((typeof Guide !== 'undefined' && Guide.on) || G.log.filter(e => e.k === 'move').length < 12)); },
+  tutLock() { const G = this.G; if (!G || !G.tut || typeof Guide === 'undefined' || !Guide.on) return false; const s = Guide.cur(); return !(s && s.cube); },
   canHumanDouble() { const G = this.G; return G.cubeOn && (G.owner === 0 || G.owner === 1) && G.cube < 64 && !this.tutLock(); },
   preroll() {
     const G = this.G;
@@ -5876,11 +5879,12 @@ const Learn = {
     $$('[data-l]', main).forEach(b => b.onclick = () => this.open(b.dataset.l));
     $('#l-plan').onclick = () => PathView.show();
   },
-  open(id) {
+  open(id, o = {}) {
     const l = window.LESSONS.find(x => x.id === id);
-    Nav.push({ title: l.unit, render: m => this.renderLesson(m, l) });
+    // from the welcome tour: a page of its own (no tabs, no back), whose only way on is the guided first game
+    Nav.push({ title: l.unit, solo: !!o.first, render: m => this.renderLesson(m, l, !!o.first) });
   },
-  renderLesson(main, l) {
+  renderLesson(main, l, first) {
     const idx = window.LESSONS.indexOf(l), next = window.LESSONS[idx + 1];
     const boards = [];
     const html = l.body.map((b, k) => {
@@ -5894,10 +5898,12 @@ const Learn = {
       return '';
     }).join('');
     main.innerHTML = `<article class="lesson-view"><p class="eyebrow">${esc(l.unit)} · ${l.mins} min</p><h1>${esc(l.title)}</h1>${html}
-      <div class="lesson-end"><button class="btn primary big" id="l-done">${Store.s.lessons[l.id] ? 'Completed ✓' : 'Mark complete'}</button>${next ? `<button class="btn big" id="l-next">Next lesson</button>` : ''}</div>
-      ${next ? `<p class="small muted">Next: ${esc(next.title)}</p>` : ''}</article>`;
+      ${first ? `<div class="lesson-end"><button class="btn primary big" id="l-guide">Play your first game, guided</button></div>
+      <p class="small muted">Next, a short game against Pip that walks you through your first few turns.</p></article>` : `<div class="lesson-end"><button class="btn primary big" id="l-done">${Store.s.lessons[l.id] ? 'Completed ✓' : 'Mark complete'}</button>${next ? `<button class="btn big" id="l-next">Next lesson</button>` : ''}</div>
+      ${next ? `<p class="small muted">Next: ${esc(next.title)}</p>` : ''}</article>`}`;
     boards.forEach(([k, spec]) => { const bv = new BoardView($('#lb-' + k), {}); bv.setPosition(parseSpec(spec), false); bv.cube(1, 0); });
     $$('[data-ex]', main).forEach(btn => btn.onclick = () => startExercise(l.body[+btn.dataset.ex], l));
+    if (first) { $('#l-guide').onclick = () => { FX.tap(); if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); } Guide.begin(); }; return; }
     $('#l-done').onclick = () => { if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); FX.good(); } $('#l-done').textContent = 'Completed ✓'; toast('Lesson complete'); };
     if (next) $('#l-next').onclick = () => { if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); } Nav.stack.pop(); this.open(next.id); };
   }
@@ -6174,9 +6180,9 @@ const Tour = {
     $('#tr-next', t).onclick = () => { FX.tap(); go(cur + 1); };
     $('#tr-back', t).onclick = () => { FX.tap(); go(cur - 1); };
     $$('[data-dot]', t).forEach(d => d.onclick = () => go(+d.dataset.dot));
-    $('#tr-skip', t).onclick = () => this.close();
-    $$('[data-go]', t).forEach(b => b.onclick = () => { FX.tap(); const to = b.dataset.go; this.close(() => { if (to === 'learn') { Nav.go('learn'); Learn.open('rules'); } else if (to === 'guide') Guide.begin(); else Nav.go('play'); }); });
-    this.onKey = e => { if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'Escape') this.close(); };
+    $('#tr-skip', t).onclick = () => { FX.tap(); go(n - 1); };
+    $$('[data-go]', t).forEach(b => b.onclick = () => { FX.tap(); const to = b.dataset.go; this.close(() => { if (to === 'learn') { Nav.go('learn'); Learn.open('rules', { first: true }); } else if (to === 'guide') Guide.begin(); else Nav.go('play'); }); });
+    this.onKey = e => { if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'Escape') go(n - 1); };
     document.addEventListener('keydown', this.onKey);
     sync();
   },
@@ -6211,11 +6217,12 @@ const Guide = {
   steps() {
     const opp = () => { const G = this.G(); return G ? gL(G).name : 'Pip'; };
     const sheetOpen = () => !!$('#sheet:not([hidden]) [data-seg=coach2]');
+    const myRoll = () => { const G = this.G(); return G && G.turn === 'h' && G.phase === 'preroll' && !Play.busy && !Play.checking && !sheetOpen(); };
     const done = (t1, p1) => ({ at: () => this.complete() ? '[data-act=done]' : '#board-host', t: () => this.complete() ? 'Now tap Done' : t1, p: () => this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : p1, act: () => this.complete() ? 'Tap Done' : 'Play both dice', until: () => this.moveDone() });
     return [
       { when: () => this.myMove(), at: '#board-host', t: 'Your board', p: 'You play the light checkers. Move them counter-clockwise, round to your home board at the bottom right, then bear them all off to win.' },
       { at: () => this.diceRect(), t: 'The opening roll', p: () => `You and ${esc(opp())} each rolled one die. You rolled higher, so you move first using both numbers. The higher die is always shown first.` },
-      { at: '#board-host', t: 'Make your move', p: 'Tap a checker to move it by the die outlined in gold. Tap the dice to swap which number goes first. Greyed-out dice can’t be played.', act: 'Play both dice', until: () => this.complete() || this.moveDone() },
+      { at: '#board-host', t: 'Make your move', p: 'Tap a checker to move it by the die outlined in gold. Tap the dice to swap which number goes first. Grayed-out dice can’t be played.', act: 'Play both dice', until: () => this.complete() || this.moveDone() },
       { skipIf: () => !this.complete() || this.seenUndo, back: () => !this.complete() && !this.moveDone(), backTo: 2, onShow: () => { this.seenUndo = true; }, at: '[data-act=undo]', t: 'Changed your mind?', p: 'This button takes your move back, one checker at a time, until you tap Done. The bulb next to it shows the engine’s top moves.' },
       Object.assign(done('Make your move', 'Tap checkers to play both dice again.'), { t: () => 'Lock it in', p: () => 'Tap Done to finish your turn.', act: 'Tap Done', at: '[data-act=done]', back: () => !this.complete() && !this.moveDone(), backTo: 2 }),
       { when: () => { const G = this.G(); return !G || !Play.checking; }, at: () => { const G = this.G(); return G && G.phase === 'review' ? ['#g-panel', '#actions'] : '#g-panel'; }, t: 'Your coach', p: () => { const G = this.G(); return G && G.phase === 'review' ? 'Every move is graded. This one cost points, so the game pauses: switch between Your move, Best move and Start to see the difference, then tap Continue.' : 'Every move is graded, from Best to Blunder. When there is a better play, the coach shows it on the board and explains why.'; }, act: () => { const G = this.G(); return G && G.phase === 'review' ? 'Tap Continue' : ''; }, untilReview: true },
@@ -6226,7 +6233,8 @@ const Guide = {
       { skipIf: () => !sheetOpen(), at: '#sheet [data-x=close]', t: 'Back to the game', p: 'Tap Done to close the options. You can change them any time.', act: 'Tap Done', until: () => !sheetOpen() },
       Object.assign({ when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy && !sheetOpen(); } },
         { at: () => $('[data-act=roll]') || (this.complete() ? '[data-act=done]' : '#board-host'), t: () => $('[data-act=roll]') ? 'One more on your own' : this.complete() ? 'Now tap Done' : 'Your third move', p: () => $('[data-act=roll]') ? 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.' : this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : 'Tap checkers to play both dice.', act: () => $('[data-act=roll]') ? 'Tap Roll dice' : this.complete() ? 'Tap Done' : 'Play both dice', until: () => { const G = this.G(); return !G || G.turn !== 'h'; } }),
-      { when: () => { const G = this.G(); return G && !Play.checking && G.phase !== 'review' && !sheetOpen() && !!$('#board-host .cube-g'); }, at: '#board-host .cube-g', t: 'The doubling cube', p: () => `This is the doubling cube. Before you roll, you can tap <b>Double</b> to raise the stakes. ${esc(opp())} then <b>takes</b> and plays on for twice the points, or <b>passes</b> and loses the current stakes straight away. It works the same way when you’re the one doubled. It’s switched off for your first few turns here; the Learn tab has lessons on when to double, take and pass.` },
+      { cube: true, when: myRoll, onShow: () => Play.renderActions(), at: '#board-host .cube-g', t: 'The doubling cube', p: 'This is the doubling cube. It starts in the middle showing 64, which just means the game is worth 1 point. Each double raises the stakes and hands the cube to the other player: only they can double next.' },
+      { cube: true, skipIf: () => !$('[data-act=double]'), when: myRoll, at: '[data-act=double]', glow: '[data-act=double]', t: 'How to double', p: () => `Before you roll, this button offers a double. ${esc(opp())} then <b>takes</b> and plays on for twice the points, or <b>passes</b> and loses 1 point now. When you’re the one doubled, you choose Take or Pass the same way. The Learn tab has lessons on when to do which.`, act: 'Tap Double, or Roll dice to play on', until: () => { const G = this.G(); return !G || G.phase !== 'preroll' || G.turn !== 'h'; } },
       { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: null, t: 'You’re ready', p: () => `Finish this game against ${esc(opp())}, or leave with the arrow at the top left: the game is saved. Tap an opponent’s name to see their profile. After the game, open the review to see every decision graded and whether skill or luck decided it.`, last: true }
     ];
   },
@@ -6273,7 +6281,7 @@ const Guide = {
       else if (this.sawReview) { this.sawReview = false; this.advance(); return; }
     } else if (s.until && s.until()) { this.advance(); return; }
     // the button the current step is waiting for gently glows
-    const want = (s.untilReview || this.inRv) && Play.G.phase === 'review' ? '[data-act=continue]' : this.val(s.act) === 'Tap Done' ? '[data-act=done]' : this.val(s.act) === 'Tap Roll dice' ? '[data-act=roll]' : null;
+    const want = s.glow ? s.glow : (s.untilReview || this.inRv) && Play.G.phase === 'review' ? '[data-act=continue]' : this.val(s.act) === 'Tap Done' ? '[data-act=done]' : this.val(s.act) === 'Tap Roll dice' ? '[data-act=roll]' : null;
     $$('.gd-glow').forEach(b => { if (!want || !b.matches(want)) b.classList.remove('gd-glow'); });
     if (want) { const b = $(want); if (b) b.classList.add('gd-glow'); }
     this.fill(); // text that depends on the game (e.g. "Now tap Done") updates as you play
@@ -6348,6 +6356,7 @@ const Guide = {
     if (this.onRs) window.removeEventListener('resize', this.onRs);
     const g = $('#guide'); if (g) g.remove();
     $$('.gd-glow').forEach(b => b.classList.remove('gd-glow'));
+    if (Play.G && Play.visible()) try { Play.renderActions(); } catch (e) { } // the Double button returns once the tutorial is over
   }
 };
 /* "What the numbers mean": opened from any ? next to an equity number, and from Help. */
@@ -6446,7 +6455,10 @@ function render() {
   const top = Nav.top();
   const mode = top ? (top.full ? 'full' : 'push') : 'tab';
   app.dataset.mode = mode;
-  if (mode === 'push') {
+  app.dataset.solo = top && top.solo ? '1' : '';
+  if (mode === 'push' && top.solo) {
+    hdr.innerHTML = `<span class="hb-r"></span><span class="h-title">${esc(top.title)}</span><span class="hb-r"></span>`;
+  } else if (mode === 'push') {
     const prev = Nav.stack.length > 1 ? Nav.stack[Nav.stack.length - 2].title : (TABS.find(t => t[0] === Nav.tab) || [0, 'Back'])[1];
     hdr.innerHTML = `<button class="hb back" id="h-back" aria-label="Back to ${esc(prev)}">${ICONS.back}<span>${esc(prev && prev.length <= 12 ? prev : 'Back')}</span></button><span class="h-title">${esc(top.title)}</span><span class="hb-r"></span>`;
     $('#h-back').onclick = () => Nav.pop();
