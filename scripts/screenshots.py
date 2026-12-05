@@ -21,7 +21,7 @@ SEED = "(()=>{let a=%d;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.i
 
 SHOTS = [
     ('1-coach', 'A coach on every move', 'Every move graded, with the better play shown on the board'),
-    ('2-opponents', 'Sixteen opponents, every level', 'From first-timer to world class, each with a measured rating'),
+    ('2-opponents', 'Sixteen opponents, or build your own', 'Set their strength, playing style and doubling habits'),
     ('3-review', 'Skill or luck? Now you know', 'Review every game: your errors, the win chances and the dice'),
     ('4-learn', 'Nineteen lessons, rules to match play', 'Short lessons with real positions and practice'),
     ('5-train', 'Practise what you get wrong', 'Daily mix, 990 puzzles, cube quizzes and your own mistakes'),
@@ -113,9 +113,11 @@ async def raw_shots(browser):
 
     # 2. opponents
     pg = await page(browser)
+    # the opponent maker, filled in: shows that you can build your own
     await pg.click('.nav button[data-tab="play"]'); await pg.wait_for_timeout(500)
-    y = await pg.evaluate("(() => { const h = [...document.querySelectorAll('.sec')].find(s => /club/i.test(s.textContent)); return h ? h.getBoundingClientRect().top + document.querySelector('#main').scrollTop - 90 : 300; })()")
-    await pg.evaluate(f"document.querySelector('#main').scrollTo(0, {y})"); await pg.wait_for_timeout(400)
+    await pg.evaluate("Maker.open()"); await pg.wait_for_timeout(500)
+    await pg.evaluate("(() => { Object.assign(Maker.d, { name: 'Uncle Ray', elo: 1700, style: 'hit', dbl: 'early', take: 'all' }); Maker.render(document.querySelector('#main')); })()")
+    await pg.wait_for_timeout(500)
     await pg.screenshot(path=os.path.join(RAW, '2-opponents.png'))
     await pg.close()
 

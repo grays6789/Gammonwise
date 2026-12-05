@@ -20,14 +20,18 @@ If the name "Gammonwise" is already taken on the App Store, Apple will say so wh
 
 **Promotional text (170)**
 
-Learn backgammon the way strong players do: play rated bots, get every move graded by a real engine, and train the positions you get wrong. Free, offline, no ads.
+Play 16 rated bots or build your own, get every move graded by a real engine, and train the positions you get wrong. Free, offline, no ads.
 
 **Description (4000)**
 
 Gammonwise is a backgammon coach in your pocket. Play, get honest feedback on every move from a strong engine, and practise exactly what you get wrong, all on your phone, with no internet needed.
 
-PLAY 16 RATED OPPONENTS
-From Pip, who learned the rules this morning, to Apex, the full-strength engine. Each bot has its own style and an estimated rating from about 720 to 2200, so you always have someone just above your level. Make your own opponents, play a friend on one phone, try classic scenarios or Nackgammon.
+PLAY 16 RATED OPPONENTS, OR BUILD YOUR OWN
+From Pip, who learned the rules this morning, to Apex, the full-strength engine. Each bot has its own style and an estimated rating from about 720 to 2200, so you always have someone just above your level.
+
+Or create your own opponents: give them a name and a face, set their strength, and choose how they play: hitting, safe, priming, holding anchors or attacking, and how readily they double and take. Make one that plays like your friend, your rival or your uncle.
+
+You can also play a friend on one phone, or try classic scenarios and Nackgammon.
 
 A COACH ON EVERY MOVE
 Every checker play and cube decision is graded, from Best to Blunder. When there is a better move, Gammonwise shows it on the board, flips between your move and the best one, and explains the difference in plain language: the point you could have made, the shot you left, the anchor you gave up.

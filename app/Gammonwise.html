@@ -171,9 +171,13 @@ button.row:active, a.row:active { background: var(--surface-2); }
 .kpi-ic { width: 20px; height: 20px; color: var(--mist); }
 .kpi-bar { height: 4px; border-radius: 4px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
 .kpi-bar i { display: block; height: 100%; background: var(--good); border-radius: 4px; }
-.spark { position: absolute; right: 10px; top: 14px; width: 54px; height: 20px; }
-.spark path { fill: none; stroke: var(--brass); stroke-width: 1.8; stroke-linejoin: round; }
-.spark circle { fill: var(--brass); }
+.spark { position: relative; display: block; height: 18px; margin: 4px 5px 0 0; }
+.spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.spk-a { fill: url(#spk-g); }
+.spk-l { fill: none; stroke: var(--brass); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark i { position: absolute; right: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2.5px var(--surface); }
+.kpi-d { font-family: var(--f-body); font-size: 12.5px; font-weight: 700; align-self: flex-end; margin: 0 0 4px 2px; }
+.kpi-d.up { color: var(--good); } .kpi-d.down { color: var(--blund); }
 .resume { display: grid; grid-template-columns: 124px 1fr; gap: 14px; align-items: center; width: 100%; padding: 12px; border-radius: var(--r); background: var(--surface); box-shadow: var(--card-sh), inset 0 0 0 1.5px var(--brass); margin-bottom: 12px; text-align: left; }
 .resume-board { display: block; border-radius: 6px; overflow: hidden; }
 .resume-board svg { display: block; width: 100%; height: auto; pointer-events: none; }
@@ -188,15 +192,20 @@ button.row:active, a.row:active { background: var(--surface-2); }
 .plan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .plan-k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; color: var(--felt-muted); }
 .plan-c { font-size: 13px; color: var(--felt-muted); }
-.plan-t { font-family: var(--f-display); font-size: 25px; line-height: 1.15; margin-top: 2px; }
+.plan-t { font-family: var(--f-display); font-size: 22px; line-height: 1.15; margin-top: 2px; }
+.plan-nt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-row { display: flex; align-items: baseline; justify-content: space-between; }
+.sec-row .sec { margin-bottom: 8px; }
+.sec-link { display: inline-flex; align-items: center; gap: 2px; margin: 24px 4px 8px; color: var(--brass-ink); font-weight: 650; font-size: 13.5px; }
+.sec-link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 .plan-d { font-size: 14px; color: var(--felt-muted); }
 .plan-next { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 11px; background: rgba(255, 255, 255, .09); font-weight: 600; font-size: 14.5px; }
 .plan-nk { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; color: #1A1408; background: var(--best); padding: 2px 7px; border-radius: 6px; flex: none; }
 .plan-chev { width: 16px; height: 16px; margin-left: auto; flex: none; }
-.plan-bar { height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .14); margin-top: 10px; overflow: hidden; }
+.plan-bar { height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .14); margin-top: 8px; overflow: hidden; }
 .plan-bar i { display: block; height: 100%; background: var(--best); border-radius: 5px; }
 .link-row { display: flex; align-items: center; justify-content: flex-end; gap: 2px; width: 100%; padding: 8px 4px 4px; color: var(--brass-ink); font-weight: 650; font-size: 14.5px; }
-.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .qa { display: flex; flex-direction: column; gap: 2px; padding: 13px; border-radius: var(--r); background: var(--surface); box-shadow: var(--card-sh); text-align: left; min-width: 0; }
 .qa:active, .tile:active, .kpi:active, .resume:active, .plan-card:active, .feature:active, .plan-mini:active { transform: scale(.985); }
 .qa-ic, .tile-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 8px; padding: 7px; }
@@ -461,6 +470,103 @@ html, body, button, a, #tour, #tour * { touch-action: manipulation; }
 .tip { margin: 16px 0; padding: 13px 15px; border-radius: 12px; background: var(--brass-soft); font-size: 15px; line-height: 1.55; }
 .tip-k { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--brass-ink); margin-bottom: 3px; }
 .fig { margin: 16px 0; } .fig figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+/* Learn map: lessons and boss games on the 24 points */
+.lmap { margin-top: 14px; }
+.lmap-board { max-width: 520px; margin: 0 auto; }
+.lmap-svg .b-num { display: none; }
+.lmap-svg .b-hit, .lmap-svg .b-tray-hit { pointer-events: none; }
+.lmap-svg .b-pt { transition: opacity .5s; }
+.lmap-svg .b-pt.pt-ahead { opacity: .38; }
+.lm-route { fill: none; stroke: rgba(240, 192, 96, .45); stroke-width: 2; stroke-dasharray: 2.5 5; stroke-linecap: round; }
+.lm-done-route { fill: none; stroke: var(--best); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.lm-unit { font: 700 8.8px var(--f-body); letter-spacing: 1.1px; text-transform: uppercase; fill: rgba(242, 238, 223, .36); }
+.lm-unit.on { fill: rgba(242, 238, 223, .74); }
+.lm-stop { cursor: pointer; outline: none; }
+.lm-dot { fill: rgba(14, 44, 31, .9); stroke: rgba(242, 238, 223, .45); stroke-width: 1.3; stroke-dasharray: 2.2 2.2; }
+.lm-stop.done .lm-dot { fill: #F3EEDF; stroke: #C0B088; stroke-dasharray: none; }
+.lm-n { font: 700 9px var(--f-body); fill: rgba(242, 238, 223, .7); font-variant-numeric: tabular-nums; }
+.lm-tick { fill: none; stroke: #1D513D; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.lm-boss-ring { fill: #231D1B; stroke: #6B5A50; stroke-width: 1.8; }
+.lm-stop.boss.done .lm-boss-ring { stroke: #52B97F; }
+.lm-stop.boss.cur .lm-boss-ring { stroke: var(--best); }
+.lm-stop.boss:not(.done):not(.cur) .lm-av { opacity: .6; }
+.lm-badge circle { fill: var(--best); stroke: #3B2A20; stroke-width: 1; }
+.lm-stop.done .lm-badge circle { fill: #52B97F; }
+.lm-badge .lm-tick { stroke: #fff; stroke-width: 1.6; }
+.lm-crown { fill: #3B2A20; }
+.lm-sel { fill: rgba(255, 255, 255, .1); stroke: #fff; stroke-width: 1.6; stroke-dasharray: 3 3; }
+.lm-stop:focus-visible .lm-dot, .lm-stop:focus-visible .lm-boss-ring { stroke: #fff; stroke-width: 2.4; stroke-dasharray: none; }
+.lm-me { transition: transform .36s cubic-bezier(.3, .7, .2, 1), opacity .4s; cursor: pointer; }
+.lm-me.gone { opacity: 0; pointer-events: none; }
+.lm-pulse { fill: none; stroke: var(--best); stroke-width: 2.4; transform-box: fill-box; transform-origin: center; animation: lmpulse 1.7s ease-out infinite; }
+@keyframes lmpulse { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.65); opacity: 0; } }
+.lm-fin circle { fill: rgba(240, 192, 96, .14); stroke: var(--best); stroke-width: 1.4; }
+.lm-fin path { fill: none; stroke: var(--best); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lm-fin.done circle { fill: var(--best); } .lm-fin.done path { stroke: #3B2A20; }
+.lm-fin.done { cursor: pointer; outline: none; }
+.lm-fin.done:focus-visible circle { stroke: #fff; stroke-width: 2.4; }
+.lm-fin-in.pop { transform-box: fill-box; transform-origin: center; animation: finpop .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes finpop { 0% { transform: scale(1); } 45% { transform: scale(1.9); } 100% { transform: scale(1); } }
+.lm-fin .lm-burst { fill: none; stroke: var(--best); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: lmburst 1.1s ease-out both; }
+@keyframes lmburst { from { transform: scale(.6); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+.grad { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.grad-badge { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE3A1, #F0C060 55%, #B8862F); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(184, 134, 47, .4); }
+.grad-badge svg { width: 44px; height: 44px; fill: none; stroke: #3B2A20; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.grad .eyebrow { margin-top: 14px; }
+.grad h2 { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.1; margin: 4px 0 6px; text-wrap: balance; }
+.grad .grad-when { color: var(--muted); font-size: 14px; margin: 2px 0 0; line-height: 1.4; }
+.grad-rating { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; max-width: 330px; margin: 16px 0 0; }
+.grad-rating.one { grid-template-columns: 1fr; }
+.grad-r { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.grad-v { font-family: var(--f-display); font-size: clamp(28px, 9vw, 34px); line-height: 1; font-variant-numeric: tabular-nums; }
+.grad-l { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.grad-d { font-weight: 800; font-size: 15px; color: var(--muted); padding: 4px 9px; border-radius: 20px; background: var(--surface-2); }
+.grad-d.up { color: var(--good); }
+.grad-level { margin: 8px 0 0; font-weight: 700; font-size: 14px; }
+.grad-bosses { display: flex; gap: 6px; justify-content: center; margin: 16px 0 2px; }
+.grad-bosses .avatar { width: 38px; height: 38px; box-shadow: 0 0 0 2px #52B97F; }
+.lmap-card { display: flex; align-items: center; gap: 12px; margin: 12px 0 10px; padding: 0 14px; height: 108px; border-radius: var(--r); background: var(--surface); box-shadow: var(--card-sh); }
+.lmc-badge { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; }
+.lmc-badge.num { background: var(--felt); color: var(--felt-ink); font: 800 18px var(--f-body); font-variant-numeric: tabular-nums; }
+.lmc-badge .avatar { width: 48px; height: 48px; }
+.lmc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lmc-main .row-k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lmc-t { font-weight: 700; font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lmc-t .muted { font-weight: 600; font-size: 13.5px; }
+.lmc-d { font-size: 13px; color: var(--muted); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lmc-go { flex: none; width: 84px; min-height: 44px; padding: 0 10px; }
+.btn.gold { background: var(--best); color: #1A1408; box-shadow: none; }
+.learn .sec-c { font-size: 12.5px; color: var(--muted); margin: 24px 4px 8px; }
+.learn .group .row { min-height: 64px; }
+.learn .group .row-main { min-width: 0; }
+.learn .group .row-d { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.learn .lesson .ls-check, .ls-av { width: 28px; height: 28px; flex: none; }
+.ls-av .avatar { width: 28px; height: 28px; }
+.learn .ls-m { flex: none; width: 40px; text-align: right; }
+.boss-row.done .ls-m { color: var(--good); font-weight: 800; }
+.boss-intro { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.boss-intro h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1.15; margin: 2px 0; }
+.boss-intro p { margin: 4px 0; max-width: 40ch; }
+.boss-won { font-weight: 700; color: var(--good); margin: 6px 0 0; }
+/* lesson boards that play the moves they describe */
+.fig.demo { margin: 18px 0 22px; }
+.demo-panel { margin-top: 10px; padding: 12px 14px 14px; border-radius: var(--r); background: var(--surface); box-shadow: var(--card-sh); }
+.demo-head { display: flex; justify-content: space-between; align-items: center; min-height: 30px; }
+.demo-n { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.1px; font-weight: 700; color: var(--brass-ink); }
+.demo-replay { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 8px; margin-right: -6px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.demo-replay .ic { width: 15px; height: 15px; }
+.lesson-view .demo-t { font-size: 15.5px; line-height: 1.5; margin: 2px 0 0; }
+.demo-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 12px; }
+.demo-b { min-height: 44px; padding: 0 12px; font-size: 14.5px; width: 100%; }
+.demo-b[disabled] { opacity: .38; pointer-events: none; }
+.demo-b .ic { width: 16px; height: 16px; }
+.demo-dots { display: flex; gap: 5px; justify-content: center; }
+.demo-dots i { width: 7px; height: 7px; border-radius: 4px; background: var(--line); transition: width .25s, background .25s; }
+.demo-dots i.on { width: 18px; background: var(--brass); }
+.mk-bad { fill: rgba(225, 85, 70, .22); stroke: #E15546; }
+.b-num.num-bad { fill: #E15546; }
+@media (prefers-reduced-motion: reduce) { .lm-pulse, .lm-fin-in.pop, .lm-fin .lm-burst { animation: none; } .lm-burst { display: none; } .lm-me { transition: none; } }
+@media (max-width: 359px) { .lmap-card { gap: 10px; padding: 0 12px; } .lmc-badge, .lmc-badge .avatar { width: 38px; height: 38px; } .lmc-badge.num { font-size: 15px; } .lmc-go { width: 68px; padding: 0 6px; } .lmc-t { font-size: 15px; } }
 .tbl-wrap { overflow-x: auto; margin: 12px 0; background: var(--surface); border-radius: 12px; box-shadow: var(--card-sh); padding: 4px 12px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); border-bottom: 1.5px solid var(--line); padding: 8px 8px 7px 0; }
@@ -670,7 +776,6 @@ td:first-child { font-family: var(--f-mono); font-weight: 600; white-space: nowr
   .lt h1 { font-size: 32px; }
   .greet { font-size: 28px; }
   .kpis { grid-template-columns: 1fr 1fr 1fr; }
-  .spark { display: none; }
   .resume { grid-template-columns: 100px 1fr; }
   .row .seg button { padding: 6px 8px; font-size: 12.5px; }
   .az-die { width: 32px; height: 32px; }
@@ -1979,11 +2084,10 @@ html.native input, html.native textarea, html.native .lesson-body { -webkit-user
         const y0 = top ? G.TOP + 1 : G.BOT - 1, y1 = top ? G.TOP + G.PH : G.BOT - G.PH;
         el('path', { d: 'M' + (x - G.PW / 2 + 2) + ' ' + y0 + ' L' + x + ' ' + y1 + ' L' + (x + G.PW / 2 - 2) + ' ' + y0 + ' Z', class: cls }, this.layerMarks);
       }
-      const set = new Set((list || []).map(m => String(m.pt)));
-      const kind = (list && list[0] && list[0].kind) || 'best';
+      const kinds = new Map((list || []).map(m => [String(m.pt), m.kind || 'best']));
       this.svg.querySelectorAll('.b-num').forEach(n => {
-        n.classList.remove('on-mark', 'num-best', 'num-mine');
-        if (set.has(n.textContent)) n.classList.add('on-mark', 'num-' + kind);
+        n.classList.remove('on-mark', 'num-best', 'num-mine', 'num-bad');
+        if (kinds.has(n.textContent)) n.classList.add('on-mark', 'num-' + kinds.get(n.textContent));
       });
     }
     // mark the top checker of each point that can move (human side)
@@ -2111,6 +2215,7 @@ html.native input, html.native textarea, html.native .lesson-body { -webkit-user
     }
   }
   window.BoardView = BoardView;
+  BoardView.geom = { G, pointX, isTop, barX, slot };
   window.BOARD_GEOM = G;
 })();
 </script>
@@ -2131,11 +2236,25 @@ window.LESSONS = [
     { list: ['24 narrow triangles called **points**, numbered from your side: your home board is 1–6, your outer board 7–12, then 13–18 and your opponent’s home board 19–24.', 'The ridge down the middle is the **bar**. Hit checkers wait there.', 'You start with 2 checkers on the 24-point, 5 on the 13-point (the **midpoint**), 3 on the 8-point and 5 on the 6-point. Your opponent mirrors you.'] },
     { h: 'Moving' },
     { list: ['Roll two dice and move one checker per die. A 5-3 lets you move one checker 5 pips and another 3, or one checker 8 pips if the stop in between is open.', 'Doubles count twice: 4-4 gives you four moves of 4.', 'You may land on any point that is empty, holds your own checkers, or holds exactly one of your opponent’s checkers. Two or more opposing checkers **block** a point.', 'You must use both dice if any legal way allows it. If only one die can be played, you must play the larger one when possible.'] },
+    { demo: 'start', steps: [
+      { dice: [5, 3], m: '8/3', t: 'You rolled **5-3**. The 5 moves one checker five pips, from your 8-point to your 3-point.' },
+      { m: '6/3', marks: [3], t: 'The 3 moves another checker: 6/3. Two checkers together **make a point**, and your opponent can no longer land there.' }
+    ] },
     { h: 'Hitting and the bar' },
     { p: 'A single checker on a point is a **blot**. Land on an opponent’s blot and you **hit** it: it goes to the bar and must re-enter in your home board before your opponent can move anything else. A roll of 1 enters on your 24-point (their 1-point), a 6 on your 19-point. If the entry point is blocked, they lose that part of the roll.' },
+    { demo: 'x:24-2,13-5,8-3,6-5;o:1-1,7-1,12-5,17-3,19-5', steps: [
+      { bad: [7], dice: [6, 1], t: 'Your opponent has left a **blot** on your 7-point, and you rolled **6-1**.' },
+      { m: '13/7*', t: 'The 6 brings a checker from your midpoint to the 7-point and **hits**: their checker goes to the bar.' },
+      { m: '8/7', marks: [7], t: 'The 1 covers it with 8/7. You own the point now, so there is nothing for them to hit back.' },
+      { who: 'o', dice: [5, 3], m: '~bar/22 ~13/8', t: 'Their turn. The checker on the bar must come in first: the 3 enters on your 3-point. Only then can they play the 5 elsewhere.' }
+    ] },
     { board: 'x:b-1,13-4,8-3,6-4,5-2,24-1;o:19-2,20-2,21-2,12-4,1-2,17-3', caption: 'You are on the bar. Your opponent holds points 19, 20 and 21, so only a 1, 2 or 3 lets you enter.' },
     { h: 'Bearing off' },
     { p: 'Once all 15 of your checkers are in your home board you may bear them off. A 4 removes a checker from the 4-point. A higher number than you need can bear off from the highest occupied point, but only when no checkers sit above it.' },
+    { demo: 'x:6-1,5-3,4-3,3-3,2-3,1-2;o:19-4,20-4,21-3,22-2,23-2', steps: [
+      { dice: [6, 2], m: '6/off 2/off', t: 'Every checker is home, so you can bear off. The 6 takes one off the 6-point and the 2 one off the 2-point.' },
+      { dice: [6, 5], m: '5/off 5/off', t: 'Your next roll is 6-5. The 6-point is empty now, so the 6 bears off from the **highest** point you hold, the 5-point. The 5 takes another one off it.' }
+    ] },
     { h: 'Winning and scoring' },
     { list: ['**Single game** (1 point): you bear off all your checkers first.', '**Gammon** (2 points): your opponent has not borne off a single checker.', '**Backgammon** (3 points): your opponent has not borne off and still has a checker on the bar or in your home board.'] },
     { p: 'The **doubling cube** multiplies all of this. Before rolling, you can offer to double the stakes. Your opponent either **takes** (plays on at double stakes and now owns the cube, so only they can redouble) or **passes** (resigns the game at the current stakes). Good cube handling is where most points are won in expert play; it has its own lessons later.' },
@@ -2150,6 +2269,12 @@ window.LESSONS = [
   body: [
     { p: 'A **pip** is one step of movement. Your **pip count** is the total number of pips you need to bear off every checker: for each point, multiply the point number by the checkers on it and add them up. At the start each side has 167.' },
     { table: [['Point', 'Checkers', 'Pips'], ['24', '2', '48'], ['13', '5', '65'], ['8', '3', '24'], ['6', '5', '30'], ['Total', '15', '167']] },
+    { demo: 'start', steps: [
+      { marks: [24], t: 'Two checkers on your 24-point: 2 × 24 = **48** pips.' },
+      { marks: [13], t: 'Five on your midpoint: 5 × 13 = **65**. Running total 113.' },
+      { marks: [8], t: 'Three on your 8-point: 3 × 8 = **24**. Running total 137.' },
+      { marks: [6], t: 'Five on your 6-point: 5 × 6 = **30**. Total **167**, the same for both players at the start.' }
+    ] },
     { p: 'An average roll is worth about 8⅔ pips (doubles count double). So being on roll is worth roughly 4 pips: half a roll.' },
     { h: 'Counting quickly' },
     { list: ['**Use landmarks.** Memorise products like 6×5=30, 8×3=24 and 13×5=65 so common stacks cost no effort.', '**Count in clusters.** Three checkers on 4, 5 and 6 are 15 pips: three checkers on the 5-point.', '**Count the difference.** Pair up checkers that sit on matching points for both sides and only count what is left over.', '**Update as you go.** Subtract each roll from the count you had; you only need a full recount after hits.'] },
@@ -2165,7 +2290,13 @@ window.LESSONS = [
     { p: 'Thanks to millions of computer rollouts the opening moves are now well established. Learn these and you gain a small edge from the very first roll of every game.' },
     { h: 'Make a point when you can' },
     { p: 'Four rolls make a valuable inner point, and you should always take them: **3-1** makes the 5-point (8/5 6/5), **4-2** the 4-point (8/4 6/4), **5-3** the 3-point (8/3 6/3) and **6-1** the bar point (13/7 8/7). The 5-point is the most valuable point on the board early on: it blocks your opponent’s escape and gives you a landing spot.' },
-    { board: 'x:24-2,13-5,8-2,6-4,5-2;o:1-2,12-5,17-3,19-5', caption: 'After 3-1: 8/5 6/5. The 5-point is made.' },
+    { demo: 'start', steps: [
+      { reset: true, dice: [3, 1], m: '8/5 6/5', marks: [5], t: '**3-1**: 8/5 6/5 makes your 5-point. It is the best opening roll.' },
+      { reset: true, dice: [4, 2], m: '8/4 6/4', marks: [4], t: '**4-2**: 8/4 6/4 makes your 4-point.' },
+      { reset: true, dice: [6, 1], m: '13/7 8/7', marks: [7], t: '**6-1**: 13/7 8/7 makes your bar point, a wall in front of their back checkers.' },
+      { reset: true, dice: [6, 5], m: '24/18 18/13', marks: [13], t: '**6-5**: 24/13 runs a back checker all the way to safety on your midpoint.' },
+      { reset: true, dice: [4, 3], m: '24/21 13/9', t: '**4-3**: there is no point to make, so split a back checker (24/21) and bring a builder down (13/9).' }
+    ] },
     { h: 'Run with 6-5' },
     { p: '**6-5** plays 24/13, carrying a back checker all the way to safety on the midpoint ("lover’s leap").' },
     { h: 'The other rolls: split or bring builders down' },
@@ -2182,9 +2313,18 @@ window.LESSONS = [
   body: [
     { p: 'On your first turn the position is no longer symmetrical. Your opponent has slotted, split or made a point, and your best play depends on it. The priorities, roughly in order:' },
     { list: ['**Hit a blot** in your home board or outer board when you can do it cheaply. Sending a checker back costs your opponent pips and tempo.', '**Make a key point**: your 5-point, bar point or 4-point, or an advanced anchor on their 5-point (your 20).', '**Split** or **bring builders** down, as in the openings.'] },
+    { demo: 'start', steps: [
+      { who: 'o', dice: [2, 1], m: '~13/11 ~6/5', bad: [20], t: 'Your opponent opened 2-1 by **slotting**: 13/11 6/5. That leaves a blot on their 5-point, which is your 20-point.' },
+      { dice: [4, 4], m: '24/20*(2) 13/9(2)', marks: [20, 9], t: 'You roll 4-4. 24/20*(2) hits the slot and makes their 5-point for yourself, and 13/9(2) brings two builders down.' }
+    ] },
     { h: 'Early doubles' },
     { p: 'Doubles let you make two points at once. These are the usual plays when nothing better (like a hit) is on offer:' },
     { table: [['Roll', 'Usual play', 'Idea'], ['6-6', '24/18(2) 13/7(2)', 'Both bar points'], ['5-5', '13/3(2)', 'The 3-point and builders'], ['4-4', '24/20(2) 13/9(2)', 'Golden anchor plus builders'], ['3-3', '8/5(2) 6/3(2)', 'Two inner points'], ['2-2', '13/11(2) 6/4(2)', '4-point plus builders'], ['1-1', '8/7(2) 6/5(2)', 'Bar point and 5-point']] },
+    { demo: 'start', steps: [
+      { reset: true, dice: [3, 3], m: '8/5(2) 6/3(2)', marks: [5, 3], t: '**3-3**: 8/5(2) 6/3(2) makes two inner points at once.' },
+      { reset: true, dice: [6, 6], m: '24/18(2) 13/7(2)', marks: [18, 7], t: '**6-6**: 24/18(2) 13/7(2) takes both bar points.' },
+      { reset: true, dice: [1, 1], m: '8/7(2) 6/5(2)', marks: [7, 5], t: '**1-1**: 8/7(2) 6/5(2) makes your bar point and your 5-point.' }
+    ] },
     { p: 'When your opponent has split their back checkers, hitting moves rise in value, and anchoring on their 5-point gets more attractive when they hold builders aimed at their own 5-point. The Reply trainer lets you practise thousands of these positions.' },
     { ex: 'reply', n: 3 }
   ]
@@ -2196,7 +2336,12 @@ window.LESSONS = [
     { p: 'Points do two jobs: they block your opponent and they give your own checkers safe places to land. The most valuable points early in the game are, roughly: your **5-point**, your **4-point**, your **bar point (7)**, and an anchor on your opponent’s 5-point (your **20-point**).' },
     { h: 'Builders' },
     { p: 'A **builder** is a spare checker within six pips of a point you want to make. More builders, on different points, cover more numbers next turn. Paul Magriel’s classic book called this **diversification**: spread your builders so that as many rolls as possible make a new point.' },
-    { board: 'x:24-2,13-3,10-1,9-1,8-2,6-4,5-2;o:1-2,12-5,17-3,19-5', caption: 'Builders on 13, 10, 9, 8 and 6 aim at your 4-point and bar point from several distances.' },
+    { demo: 'x:24-2,13-3,10-1,9-1,8-2,6-4,5-2;o:1-2,12-5,17-3,19-5', steps: [
+      { marks: [13, 10, 9, 8, 6], t: 'Builders on 13, 10, 9, 8 and 6 all aim at your empty 4-point and bar point.' },
+      { reset: true, dice: [5, 2], m: '9/4 6/4', marks: [4], t: 'With **5-2**, 9/4 6/4 makes the 4-point.' },
+      { reset: true, dice: [3, 2], m: '10/7 9/7', marks: [7], t: 'With **3-2**, 10/7 9/7 makes the bar point instead.' },
+      { reset: true, dice: [6, 3], m: '13/7 10/7', marks: [7], t: 'Even **6-3** makes a point: 13/7 10/7. More builders mean more rolls that make a point.' }
+    ] },
     { h: 'Slotting' },
     { p: 'You can **slot** a point by placing a single checker there and covering it next turn. It is a gamble: if it survives you have the point; if it is hit you lose ground. Slot when your opponent has few shots or getting hit costs you little (their board is weak).' },
     { h: 'Avoid stacking' },
@@ -2211,6 +2356,10 @@ window.LESSONS = [
     { p: 'Every time you leave a blot within reach you should know how many of your opponent’s 36 rolls hit it. This table assumes no blocking points in between.' },
     { table: [['Distance', 'Hits', 'Distance', 'Hits'], ['1', '11', '7', '6'], ['2', '12', '8', '6'], ['3', '14', '9', '5'], ['4', '15', '10', '3'], ['5', '15', '11', '2'], ['6', '17', '12', '3']] },
     { p: 'Two lessons stand out. **Direct shots** (1 to 6 away) are hit about a third to a half of the time. **Indirect shots** (7 or more away) are hit far less, which is why leaving a blot 7 or more pips away is often a safe-enough risk. Points your opponent owns in between reduce the count further.' },
+    { demo: 'x:24-2,13-4,8-3,7-1,6-5;o:1-2,12-5,17-3,19-5', steps: [
+      { bad: [7], t: 'Your blot on the 7-point is 6 pips in front of their two back checkers.' },
+      { who: 'o', dice: [6, 3], m: '~24/18*', t: 'Any roll with a 6 hits it directly: 11 rolls. Add 5-1, 4-2, 3-3 and 2-2, which hit by combining both dice, and it is 17 rolls out of 36.' }
+    ] },
     { h: 'How bold should you be?' },
     { list: ['**Look at your opponent’s home board first.** If it has two points or fewer, getting hit is cheap: be bold. If it has four or five points, getting hit can lose the game, so play safe.', '**Look at the reward.** A blot that makes a key point next turn, or slots your 5-point, can be worth the risk.', '**Look at the race.** If you are well ahead, take fewer risks; if you are behind, you need contact and can afford them.', '**Look at gammons.** If being hit could get you gammoned, the price doubles.'] },
     { tip: 'A common habit of improving players is playing too safe. If every move you make leaves no shots, you are probably giving up too much structure.' },
@@ -2224,6 +2373,12 @@ window.LESSONS = [
     { p: 'A hit gains you the pips the hit checker had travelled and takes away part of your opponent’s next roll, because they must use it to come in from the bar. In the opening and early middle game, a good rule of thumb is: **when in doubt, hit**.' },
     { h: 'Kinds of hits' },
     { list: ['**Pointing on a blot**: hitting with two checkers so you make the point at the same time. The strongest hit there is.', '**Tempo hit**: hitting loose (leaving your own blot) mainly to stop your opponent from using their whole roll to make a strong point or escape.', '**Double hit**: putting two checkers on the bar. It often wins a gammon, so it usually beats a quieter play.'] },
+    { demo: 'x:24-2,13-5,8-3,6-5;o:1-1,5-1,12-5,17-3,19-5', steps: [
+      { bad: [5], dice: [3, 1], t: 'Your opponent split a checker to your **5-point**. You rolled **3-1**.' },
+      { m: '6/5*', bad: [5], t: '**Hitting loose** with 6/5* sends their checker back but leaves your own blot on the 5-point. If they hit it from the bar, you lose a lot of ground.' },
+      { reset: true, dice: [3, 1], m: '8/5* 6/5', marks: [5], t: '**Pointing on the blot**: 8/5* 6/5. You hit and own the point in the same move, so there is nothing to hit back.' },
+      { who: 'o', dice: [6, 5], marks: [5, 6], t: 'Now they must come in against your 5- and 6-points. With 6-5 they cannot enter at all and lose the whole roll.' }
+    ] },
     { h: 'When not to hit' },
     { list: ['When the return shots would cost you more than you gain, especially if your opponent’s board is strong.', 'When you are far ahead in a race and the hit only creates new chances for your opponent.', 'When hitting breaks a key point or leaves your position full of blots that a single return hit could punish.'] },
     { ex: 'theme', theme: 'To hit', n: 2, maxDiff: 0.6 },
@@ -2235,7 +2390,11 @@ window.LESSONS = [
   summary: 'Trap your opponent behind a wall, and win the battle of who has to break first.',
   body: [
     { p: 'A **prime** is a row of consecutive points. A full six-point prime cannot be passed at all. Four- and five-point primes are already very hard to get past.' },
-    { board: 'x:13-2,9-2,8-2,7-2,6-3,5-2,4-2;o:1-2,12-4,17-3,19-3,20-3', caption: 'You hold a six-point prime from your 4-point to your 9-point. Your opponent’s two checkers on your 1-point are trapped until you break it.' },
+    { demo: 'x:13-2,9-2,8-2,7-2,6-3,5-2,4-2;o:1-2,12-4,17-3,19-3,20-3', steps: [
+      { marks: [9, 8, 7, 6, 5, 4], t: 'Six points in a row, from your 4-point to your 9-point: a **full prime**. Their two checkers on your 1-point cannot jump it.' },
+      { who: 'o', dice: [2, 1], m: '~24/22 ~24/23', t: 'The trapped checkers can only creep up to your 2- and 3-points, still behind the wall. Every 3, 4, 5 or 6 they roll has to be played with other checkers.' },
+      { dice: [4, 2], m: '13/9 13/11', t: 'Meanwhile you keep the prime and bring your last checkers up behind it, ready to roll it forward.' }
+    ] },
     { h: 'Building and rolling the prime' },
     { p: 'Primes are built point by point with builders. Once you have one, you can **roll** it forward: slot the point in front and clear the point at the back, moving the wall toward your home board while keeping the opponent trapped.' },
     { h: 'Escape early' },
@@ -2250,7 +2409,10 @@ window.LESSONS = [
   summary: 'Secure a base in your opponent’s board and wait for your shot.',
   body: [
     { p: 'An **anchor** is a point you hold in your opponent’s home board. It protects your back checkers from attack and gives them a landing spot when hit. The higher the anchor, the better: your **20-point** (their 5-point, the "golden anchor") is best, then your **21-point**. Anchors on your 22, 23 or 24 are much weaker because they get stuck behind a prime.' },
-    { board: 'x:20-2,13-4,8-3,6-4,5-2;o:1-2,12-4,17-2,19-4,16-1,11-2', caption: 'Your 20-point anchor: a safe base that also watches your opponent’s outfield.' },
+    { demo: 'x:20-2,13-4,8-3,6-4,5-2;o:1-2,12-4,17-2,19-4,16-1,11-2', steps: [
+      { marks: [20], t: 'Your 20-point anchor: a safe base that also watches your opponent’s outfield.' },
+      { who: 'o', dice: [6, 3], m: '~13/7 ~13/10', bad: [18, 15], t: 'They want to bring checkers home, but anything that stops within six pips of your anchor can be hit. Here 13/7 13/10 leaves two blots in your range.' }
+    ] },
     { h: 'The holding game' },
     { p: 'If you are behind in the race but hold a good anchor, you play a **holding game**. You keep the anchor and wait for your opponent to leave a shot while they bring checkers home. Meanwhile build your own home board, so that a hit wins the game.' },
     { list: ['Keep the anchor as long as you have reasonable shot chances.', 'Use your outfield checkers to make your opponent’s bear-in awkward.', 'If you fall far enough behind with no shots left, consider running to save the gammon.'] },
@@ -2266,6 +2428,11 @@ window.LESSONS = [
     { list: ['Your opponent has one or more checkers on the bar or blots in your home board.', 'You have plenty of builders bearing on your home board.', 'Your opponent’s board is weak, so an occasional return hit costs you little.'] },
     { h: 'How to blitz' },
     { list: ['Point on blots whenever you can.', 'Hit loose if it keeps the pressure on; putting a second checker on the bar is often worth a blot of your own.', 'Make the high home-board points (6, 5, 4) before the low ones.'] },
+    { demo: 'x:13-4,8-3,6-4,5-2,4-2;o:1-1,3-1,12-4,17-3,19-3,20-3', steps: [
+      { bad: [3, 1], dice: [5, 3], t: 'Your opponent has two blots in your home board and you rolled **5-3**.' },
+      { m: '8/3* 6/3', marks: [3], t: 'Point on the blot: 8/3* 6/3. You now hold four points in your home board.' },
+      { who: 'o', dice: [6, 5], marks: [6, 5], t: 'They need a 1 or a 2 to come in. With 6-5 both numbers land on your points, so they **dance** and lose the whole roll.' }
+    ] },
     { h: 'Defending' },
     { p: 'If you are the one being attacked, your top priority is an anchor. A single anchor stops a blitz cold. Hitting back when you can is the other antidote.' },
     { ex: 'theme', theme: 'Blitz', n: 3, maxDiff: 0.7 }
@@ -2276,7 +2443,9 @@ window.LESSONS = [
   summary: 'Desperate defences: when they work, and how to lose fewer gammons when they don’t.',
   body: [
     { p: 'A **back game** is a position where you hold two anchors deep in your opponent’s board, far behind in the race, and hope to hit a shot late in their bear-in. The best pairs are your 22- and 24-points or your 22- and 23-points (their 1- and 3-points, or 2- and 3-points).' },
-    { board: 'x:24-2,22-2,13-4,11-2,8-2,6-2,5-1;o:19-3,20-3,21-2,18-2,16-2,15-1,12-2', caption: 'A 1-3 back game (your 24- and 22-points). It needs time: if your other checkers have to crash into your home board before a shot appears, a hit will not win.' },
+    { demo: 'x:24-2,22-2,13-4,11-2,8-2,6-2,5-1;o:19-3,20-3,21-2,18-2,16-2,15-1,12-2', steps: [
+      { marks: [24, 22], t: 'A 1-3 back game: you hold their 1-point and 3-point (your 24 and 22). It needs time: if your other checkers have to crash into your home board before a shot appears, the back game fails.' }
+    ] },
     { h: 'Timing is everything' },
     { p: 'A back game works only if you can keep a home board while you wait. Being far behind in the race is actually good for timing. If you have to move your spares into your home board too early, your board collapses and any hit you get is worthless.' },
     { h: 'The ace-point game' },
@@ -2305,6 +2474,10 @@ window.LESSONS = [
     { p: 'If your opponent still holds an anchor in your home board while you bear off, a single hit can turn a near-certain win into a loss. Safety comes before speed.' },
     { board: 'x:6-3,5-3,4-3,3-2,2-1;o:1-2,19-4,20-3,21-3,22-3', caption: 'Your opponent holds your 1-point. Each roll, you must avoid leaving a blot within reach of their anchor.' },
     { list: ['**Clear from the back.** Empty your highest points first. Gaps on high points create awkward numbers later.', '**Keep an even number** of checkers on your highest points where possible, so a single checker is not left stranded.', '**Count the danger rolls.** Before each move, check which numbers next turn would force a blot. Choose the play that leaves the fewest.', '**Bear off is not always best.** Moving checkers down inside the board is often safer than taking one off.'] },
+    { demo: 'x:6-3,5-3,4-3,3-2,2-2;o:1-2,19-4,20-3,21-3,22-3', steps: [
+      { reset: true, dice: [6, 4], m: '6/off 6/2', bad: [6], t: 'With 6-4, 6/off 6/2 leaves a lone checker on your 6-point, five pips from their anchor: any 5 hits it, 11 rolls.' },
+      { reset: true, dice: [6, 4], m: '6/off 4/off', marks: [6, 4], t: '6/off 4/off also takes two checkers off but leaves no blot at all. That is the play.' }
+    ] },
     { ex: 'theme', theme: 'Bear-off vs contact', n: 3, maxDiff: 0.8 }
   ]
 },
@@ -2316,6 +2489,11 @@ window.LESSONS = [
     { h: 'The take point' },
     { p: 'If you pass, you lose 1 point. If you take, you play for 2. Ignoring gammons and ignoring the cube afterwards, taking is right when you win at least **25%** of the time: losing 2 three times and winning 2 once averages −1, the same as passing.' },
     { p: 'Owning the cube is worth something extra, because you can redouble if the game turns. In practice that pushes the take point down to around **21–22%** in ordinary positions. Gammons push it the other way: if you might lose a gammon, you need more wins to take.' },
+    { demo: 'x:6-3,5-3,4-3,3-2,2-2,8-1,9-1;o:19-5,20-3,21-3,22-2,16-1,17-1', steps: [
+      { cube: [1, 0], t: 'The cube starts in the middle. It shows 64, but the game is worth 1 until someone doubles. Here you lead the race 72 to 80 and are about to roll.' },
+      { cube: [2, -1], t: 'You **double** and your opponent **takes**. The game is now worth 2 points, and the cube moves to their side: only they can redouble.' },
+      { cube: [4, 1], t: 'If the race turns, they can **redouble** to 4. If you take, you play for 4 and own the cube. If you pass, you lose the 2 points already at stake.' }
+    ] },
     { h: 'When to double' },
     { list: ['**Double when you could lose your market.** If a good sequence next turn would make your opponent’s take a clear pass, double now while they can still take.', '**Do not double too early.** Doubling hands the cube to your opponent. With a small edge, wait.', '**Too good to double.** If your gammon chances are high enough, playing on for a gammon beats cashing a single point. Play on.'] },
     { tip: 'Kit Woolsey’s rule of thumb: if you are not sure whether your opponent should take, you should probably double. If they should pass, you win the game now; if it is a take, you are usually close enough to doubling that it costs little.' },
@@ -3161,6 +3339,7 @@ const ICONS = {
   down: '<svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg>',
   more: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" class="f"/><circle cx="12" cy="12" r="1.6" class="f"/><circle cx="18.5" cy="12" r="1.6" class="f"/></svg>',
   chev: '<svg viewBox="0 0 24 24"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg>',
+  replay: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4.6h4.6"/></svg>',
   undo: '<svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9.5a5 5 0 010 10H11"/></svg>',
   bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>',
   bolt: '<svg viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg>',
@@ -3703,7 +3882,7 @@ const Play = {
   again() {
     const G = this.G;
     if (G.mode === 'pnp') return this.newPnp(G.names, G.cubeOn, G.score, G.nack);
-    this.newGame(G.bot, true, { scen: G.scen && SCENARIOS.find(s => s.id === G.scen.id), nack: G.nack });
+    this.newGame(G.bot, true, { scen: G.scen && scenById(G.scen.id), nack: G.nack, boss: G.boss, cubeOn: G.boss ? G.cubeOn : undefined });
   },
 
   /* ----- full-screen game ----- */
@@ -3843,7 +4022,7 @@ const Play = {
       return;
     }
     if (G.say && G.say.h === humanMoves(G) && G.phase !== 'over') parts.push(sayBubble(G.bot, G.say.t));
-    if ((G.scen || G.nack) && !humanMoves(G) && G.phase !== 'over') { const sc = G.scen && SCENARIOS.find(x => x.id === G.scen.id); parts.push(`<div class="note"><b>${esc(sc ? sc.t : 'Nackgammon')}.</b> ${esc(sc ? sc.d : 'Each side starts with two extra checkers in the opponent’s home board, so games run longer and back games are common. Slot and split less freely than usual.')}</div>`); }
+    if ((G.scen || G.nack || G.boss) && !humanMoves(G) && G.phase !== 'over') { const bo = G.boss && bossById(G.boss), sc = bo ? { t: 'Boss game: ' + bo.t, d: bo.d } : G.scen && scenById(G.scen.id); parts.push(`<div class="note"><b>${esc(sc ? sc.t : 'Nackgammon')}.</b> ${esc(sc ? sc.d : 'Each side starts with two extra checkers in the opponent’s home board, so games run longer and back games are common. Slot and split less freely than usual.')}</div>`); }
     if (this.lastBot && G.phase !== 'over') parts.push(`<div class="bot-move">${avatar(G.bot, 'xs')}<span>${esc(L.name)} rolled <b>${this.lastBot.d.join('-')}</b> and played <span class="mono">${esc(this.lastBot.n)}</span></span></div>`);
     const showMissed = this.missedDbl && G.coach !== 'silent' && G.phase !== 'over';
     if (showMissed) parts.push(missedDoubleCard(this.missedDbl));
@@ -3869,6 +4048,8 @@ const Play = {
     if (!BG.LEVELS[level]) Store.s.current.L = oppL(level); // Echo or an opponent you made: keep its settings with the game
     if (opts.scen) Store.s.current.scen = { id: opts.scen.id, t: opts.scen.t }; // a scenario: you roll first from a set position
     if (opts.nack) Store.s.current.nack = true;
+    if (opts.boss) Store.s.current.boss = opts.boss; // a boss game from the Learn map
+    if (opts.cubeOn != null) Store.s.current.cubeOn = opts.cubeOn;
     if (opts.tut) { Store.s.current.tut = true; Store.s.current.coach = 'live'; }
     this.staged = []; this.stagedPos = null; this.lastFb = null; this.lastBot = null; this.hintArrows = null; this.lastBotArrows = null; this.review = null; this.missedDbl = null;
     Store.save();
@@ -4353,6 +4534,7 @@ const Play = {
         <p class="eyebrow">${winner === 'h' ? 'You win' : esc(L.name) + ' wins'}</p>
         <h2>${winner === 'h' ? '+' : '−'}${pts} point${pts > 1 ? 's' : ''}</h2>
         ${sayBubble(G.bot, botLine(G.bot, winner === 'h' ? 'lose' : 'win'), true)}
+        ${G.boss ? (winner === 'h' ? `<p class="boss-won">Boss beaten. Your checker moves on in Learn.</p>` : `<p class="small muted">Boss not beaten yet. Take the rematch, or come back to it from Learn.</p>`) : ''}
         <p class="muted">${G.result.type === 'pass' ? 'Double passed' : G.result.type === 'single' ? 'Single game' : G.result.type === 'gammon' ? 'Gammon' : 'Backgammon'}${G.cube > 1 ? ' · cube ' + G.cube : ''}</p>
       </div>
       <div class="stat-row">
@@ -4413,7 +4595,7 @@ function resumeCard(G) {
   const [hp, op] = BG.pips(toBG(G.pos));
   return `<button class="resume" data-resume="1">
     <span class="resume-board" data-mini="1" aria-hidden="true"></span>
-    <span class="resume-main"><span class="resume-k">${G.scen ? 'Scenario in progress' : G.nack ? 'Nackgammon in progress' : 'Game in progress'}</span><span class="resume-t">vs ${esc(L.name)} <span class="muted">${L.elo}</span></span>
+    <span class="resume-main"><span class="resume-k">${G.boss ? 'Boss game in progress' : G.scen ? 'Scenario in progress' : G.nack ? 'Nackgammon in progress' : 'Game in progress'}</span><span class="resume-t">vs ${esc(L.name)} <span class="muted">${L.elo}</span></span>
     <span class="resume-d">${esc(st)} · pips ${hp}–${op}</span><span class="resume-go">Resume ${ICONS.chev}</span></span>
   </button>`;
 }
@@ -4479,6 +4661,7 @@ function finalizeGame(G) {
   const sum = { id: G.id, t: Date.now(), bot: G.bot, res: r.winner === 'h' ? 'W' : 'L', pts: r.winner === 'h' ? r.pts : -r.pts, type: r.type, pr, n, errors, coach: G.coach, cube: !!G.cubeOn };
   if (G.L) { sum.bn = G.L.name; sum.be = G.L.elo; } // Echo / your own opponents: remember who it was
   if (G.scen) { sum.scen = G.scen.id; (S.flags.scen || (S.flags.scen = {}))[G.scen.id] = 1; }
+  if (G.boss) { sum.boss = G.boss; if (r.winner === 'h') (S.flags.boss || (S.flags.boss = {}))[G.boss] = Date.now(); }
   if (G.nack) sum.nack = 1;
   markDay();
   S.games.unshift(sum); S.games = S.games.slice(0, 200);
@@ -5800,11 +5983,9 @@ const Home = {
     const S = Store.s, sk = skill(), G = S.current;
     const streak = dayStreak();
     const done = S.drills.day === today() ? S.drills.dayCount : 0;
-    const plan = planNext();
-    const nextLesson = window.LESSONS.find(l => !S.lessons[l.id]);
     const sug = BG.LEVELS[suggestLevel()];
     const dueM = S.mistakes.filter(m => (m.ok || 0) < 2 && (m.due || 0) <= Date.now()).length;
-    const games = S.games.filter(x => x.n >= 5).slice(0, 12).reverse();
+    const games = ratedGames().slice(0, 14).reverse(); // the line shows the last 10; up to 4 earlier games feed its first averages
     main.innerHTML = `<section class="tabv home">
       <header class="home-top">
         <div class="wordmark">${LOGO}<span>${APP_NAME}</span></div>
@@ -5812,27 +5993,30 @@ const Home = {
       </header>
       <h1 class="greet">${greeting()}</h1>
       <div class="kpis">
-        <button class="kpi" data-q="profile"><span class="kpi-v">${sk ? sk.rating : '–'}</span><span class="kpi-l">${sk ? levelTag(sk.rating) : ratingWait()}</span>${games.length >= 2 ? spark(games.map(g => BG.ratingFromPR(g.pr))) : ''}</button>
+        <button class="kpi" data-q="profile">${sk ? (() => { const av = avg5(games.map(g => BG.ratingFromPR(g.pr))).slice(-10), dl = av.length >= 2 ? Math.round(av[av.length - 1] - av[0]) : 0; return `<span class="kpi-v">${sk.rating}${dl ? `<small class="kpi-d ${dl > 0 ? 'up' : 'down'}" title="Change over your last ${av.length} games">${dl > 0 ? '+' : '−'}${Math.abs(dl)}</small>` : ''}</span><span class="kpi-l">${levelTag(sk.rating)}</span>${av.length >= 2 ? spark(av) : ''}`; })() : (() => { const k = Math.min(ratedGames().length, RATING_MIN_GAMES); return `<span class="kpi-v">${k}<small>/${RATING_MIN_GAMES}</small></span><span class="kpi-l">Games to rating</span><span class="kpi-bar"><i style="width:${Math.round(100 * k / RATING_MIN_GAMES)}%;background:var(--brass)"></i></span>`; })()}</button>
         <div class="kpi"><span class="kpi-v">${icon('flame', 'kpi-ic')}${streak}</span><span class="kpi-l">Day streak</span></div>
         <button class="kpi" data-q="daily"><span class="kpi-v">${Math.min(done, 99)}<small>/10</small></span><span class="kpi-l">Today</span><span class="kpi-bar"><i style="width:${Math.min(100, done * 10)}%"></i></span></button>
       </div>
       ${Play.inProgress() ? resumeCard(G) : ''}
-      ${plan.done ? `<button class="plan-card done" data-q="plan"><span class="plan-k">Your plan</span><span class="plan-t">Every stage complete</span><span class="plan-d">Keep your edge with the daily mix and games against Apex.</span></button>` : `
-      <button class="plan-card" data-q="next">
-        <span class="plan-top"><span class="plan-k">Your plan · stage ${plan.stage + 1} of ${PATH.length}</span><span class="plan-c mono">${plan.st.done}/${plan.st.total}</span></span>
-        <span class="plan-t">${esc(plan.st.st.title)}</span>
-        <span class="plan-next"><span class="plan-nk">Next</span>${esc(plan.step.it.t)}${icon('chev', 'plan-chev')}</span>
-        <span class="plan-bar"><i style="width:${(100 * plan.st.done / plan.st.total).toFixed(0)}%"></i></span>
-      </button>
-      <button class="link-row" data-q="plan">See the whole plan ${icon('chev')}</button>`}
       <div class="quick">
         <button class="qa" data-q="play">${avatar(sug.id, 'qa-av')}<span class="qa-t">Play ${esc(sug.name)}</span><span class="qa-d">${sug.elo} · ${esc(sug.title)}</span></button>
         <button class="qa" data-q="daily"><span class="qa-ic qa-daily">${ICONS.bolt}</span><span class="qa-t">Daily mix</span><span class="qa-d">${dueM ? dueM + ' of your mistakes due' : '10 positions'}</span></button>
         <button class="qa" data-q="analyze"><span class="qa-ic qa-an">${ICONS.search}</span><span class="qa-t">Analyse</span><span class="qa-d">A position from a real game</span></button>
         <button class="qa" data-q="cheat"><span class="qa-ic qa-ch">${ICONS.sheet}</span><span class="qa-t">Cheat sheet</span><span class="qa-d">Openings, shots, cube</span></button>
       </div>
-      ${nextLesson ? `<p class="sec">Keep learning</p>
-      <button class="row lesson-next" data-q="lesson"><span class="row-main"><span class="row-k">${esc(nextLesson.unit)} · ${nextLesson.mins} min</span><span class="row-t">${esc(nextLesson.title)}</span><span class="row-d">${esc(nextLesson.summary)}</span></span>${icon('chev', 'row-chev')}</button>` : ''}
+      <div class="sec-row"><p class="sec">Learn</p><button class="sec-link" data-q="map">Map ${icon('chev')}</button></div>
+      ${(() => {
+        const stops = mapStops(), first = stops.findIndex(x => !stopDone(x));
+        if (first < 0) return `<button class="plan-card done" data-q="grad"><span class="plan-k">Gammonwise graduate</span><span class="plan-t">Every lesson and boss done</span><span class="plan-next"><span class="plan-nt">See your graduate card</span>${icon('chev', 'plan-chev')}</span></button>`;
+        const st = stops[first], ui = st.ui, inUnit = stops.filter(x => x.ui === ui), ud = inUnit.filter(stopDone).length;
+        const l = st.kind === 'lesson' ? window.LESSONS.find(x => x.id === st.id) : null, bo = st.kind === 'boss' ? bossById(st.id) : null;
+        return `<button class="plan-card" data-q="next">
+        <span class="plan-top"><span class="plan-k">Unit ${ui + 1} of ${MAP_UNITS.length} · point ${first + 1} of ${stops.length}</span><span class="plan-c mono">${ud}/${inUnit.length}</span></span>
+        <span class="plan-t">${esc(MAP_UNITS[ui].name)}</span>
+        <span class="plan-bar"><i style="width:${(100 * ud / inUnit.length).toFixed(0)}%"></i></span>
+        <span class="plan-next"><span class="plan-nk">${bo ? 'Boss' : 'Next'}</span><span class="plan-nt">${bo ? 'Beat ' + esc(bo.who) + ' to finish the unit' : esc(l.title)}</span>${icon('chev', 'plan-chev')}</span>
+      </button>`;
+      })()}
     </section>`;
     $('#h-settings').onclick = () => Settings.open();
     bindResume(main);
@@ -5840,19 +6024,25 @@ const Home = {
       const q = b.dataset.q;
       if (q === 'profile') Nav.go('profile');
       else if (q === 'daily') Train.daily();
-      else if (q === 'plan') PathView.show();
-      else if (q === 'next') plan.step.it.go();
+      else if (q === 'map') Nav.go('learn');
+      else if (q === 'grad') Grad.show();
+      else if (q === 'next') { const st = mapStops().find(x => !stopDone(x)); if (st) { if (st.kind === 'lesson') Learn.open(st.id); else startBoss(bossById(st.id)); } }
       else if (q === 'play') Play.startGame(sug.id);
       else if (q === 'analyze') Analyzer.open();
       else if (q === 'cheat') Learn.open('cheatsheet');
-      else if (q === 'lesson') Learn.open(nextLesson.id);
     });
   }
 };
-function spark(vals) {
-  const W = 64, H = 20, lo = Math.min(...vals), hi = Math.max(...vals), r = Math.max(1, hi - lo);
-  const pts = vals.map((v, i) => [(W * i / (vals.length - 1)).toFixed(1), (H - 2 - (H - 4) * (v - lo) / r).toFixed(1)]);
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M${pts.map(p => p.join(' ')).join(' L')}" /><circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="2.2"/></svg>`;
+// 5-game moving average, the same smoothing the Profile chart uses
+function avg5(vals) { return vals.map((v, i) => { const w = vals.slice(Math.max(0, i - 4), i + 1); return w.reduce((a, b) => a + b, 0) / w.length; }); }
+function spark(avg) {
+  // avg: already-averaged ratings, oldest first. The +/- beside the rating is last point minus first point.
+  const W = 100, H = 24, lo = Math.min(...avg), hi = Math.max(...avg), r = Math.max(80, hi - lo), base = (lo + hi) / 2 - r / 2;
+  const P = avg.map((v, i) => [W * i / (avg.length - 1), 3 + (H - 6) * (1 - (v - base) / r)]);
+  let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+  for (let i = 1; i < P.length; i++) { const [x0, y0] = P[i - 1], [x1, y1] = P[i], m = (x1 - x0) / 2; d += ` C${(x0 + m).toFixed(1)} ${y0.toFixed(1)} ${(x1 - m).toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+  const end = P[P.length - 1];
+  return `<span class="spark" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="spk-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brass)" stop-opacity=".28"/><stop offset="1" stop-color="var(--brass)" stop-opacity="0"/></linearGradient></defs><path class="spk-a" d="${d} L${W} ${H} L0 ${H} Z"/><path class="spk-l" d="${d}" vector-effect="non-scaling-stroke"/></svg><i style="top:${(100 * end[1] / H).toFixed(1)}%"></i></span>`;
 }
 /* Learn, Profile, Settings, the app shell and boot */
 /* The iPhone build replaces this default with the repo's own GitHub Pages address (see the TestFlight workflow). */
@@ -5862,24 +6052,377 @@ const PRIVACY_URL = SITE_URL + 'privacy.html';
 const SUPPORT_EMAIL = 'gammonwise@protonmail.com';
 const SUPPORT_URL = SITE_URL + 'support.html';
 
+/* ---------- Moving lesson boards ----------
+   A demo block: { demo: spec, steps: [{ t, m, dice, who, reset, marks, bad, cube }] }
+   m: moves played in order. Your moves in your numbering ("8/5* 6/5", "bar/22", "6/off", "13/9(2)"),
+   your opponent's prefixed with ~ in THEIR numbering ("~24/18*"), the way a player would write them.
+   reset: start this step from the block's own position instead of where the last step ended.
+   dice/who carry over from the previous step unless the step resets. */
+function demoMoves(str) {
+  const out = [];
+  for (let tok of (str || '').trim().split(/\s+/).filter(Boolean)) {
+    const opp = tok[0] === '~'; if (opp) tok = tok.slice(1);
+    const m = /^(bar|\d+)\/(off|\d+)(\*?)(?:\((\d)\))?$/.exec(tok);
+    if (!m) throw new Error('bad move ' + tok);
+    const conv = v => v === 'bar' || v === 'off' ? v : (opp ? 25 - +v : +v);
+    for (let k = 0; k < (m[4] ? +m[4] : 1); k++) out.push({ opp, from: conv(m[1]), to: conv(m[2]), hit: !!m[3] && k === 0 });
+  }
+  return out;
+}
+function demoApply(pos, mv) {
+  const p = pos.p.slice(); let xo = pos.xo, oo = pos.oo, hit = false;
+  if (!mv.opp) {
+    if (mv.from === 'bar') { if (p[25] < 1) throw new Error('no light checker on the bar'); p[25]--; }
+    else { if (p[mv.from] < 1) throw new Error('no light checker on ' + mv.from); p[mv.from]--; }
+    if (mv.to === 'off') xo++;
+    else { if (p[mv.to] < -1) throw new Error('point ' + mv.to + ' is blocked'); if (p[mv.to] === -1) { p[mv.to] = 0; p[0]--; hit = true; } p[mv.to]++; }
+  } else {
+    if (mv.from === 'bar') { if (p[0] > -1) throw new Error('no dark checker on the bar'); p[0]++; }
+    else { if (p[mv.from] > -1) throw new Error('no dark checker on ' + mv.from); p[mv.from]++; }
+    if (mv.to === 'off') oo++;
+    else { if (p[mv.to] > 1) throw new Error('point ' + mv.to + ' is blocked'); if (p[mv.to] === 1) { p[mv.to] = 0; p[25]++; hit = true; } p[mv.to]--; }
+  }
+  if (hit !== mv.hit) throw new Error((hit ? 'unmarked hit ' : 'marked hit that is not a hit ') + JSON.stringify(mv));
+  return { p, xo, oo };
+}
+const demoArrow = mv => ({ from: mv.from === 'bar' ? (mv.opp ? -1 : 25) : mv.from, to: mv.to === 'off' ? (mv.opp ? 25 : 0) : mv.to, kind: mv.opp ? 'opp' : 'best' });
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+class LessonDemo {
+  constructor(fig, b) {
+    this.fig = fig; this.b = b; this.tok = 0; this.i = 0;
+    this.base = parseSpec(b.demo);
+    this.st = []; // per step: { start, end, moves, dice, who }
+    let cur = this.base, dice = null, who = 'h';
+    for (const s of b.steps) {
+      const start = s.reset ? this.base : cur;
+      if (s.reset) { dice = null; who = 'h'; }
+      if (s.dice) { dice = s.dice; who = s.who || 'h'; } else if (s.who) who = s.who;
+      const moves = demoMoves(s.m);
+      let end = start; for (const mv of moves) end = demoApply(end, mv);
+      this.st.push({ start, end, moves, dice, who });
+      cur = end;
+    }
+    this.bv = new BoardView($('.board-wrap', fig), {});
+    this.bv.cube(1, 0);
+    this.capEl = $('.demo-t', fig); this.numEl = $('.demo-n', fig);
+    $('.demo-replay', fig).onclick = () => { FX.tap(); this.show(this.i, true); };
+    $$('[data-d]', fig).forEach(btn => btn.onclick = () => { const j = this.i + +btn.dataset.d; if (j >= 0 && j < this.st.length) { FX.tap(); this.show(j, true); } });
+    this.capEl.style.minHeight = '';
+    let tall = 0;
+    for (const st of b.steps) { this.capEl.innerHTML = md(st.t || ''); tall = Math.max(tall, this.capEl.offsetHeight); }
+    if (tall) this.capEl.style.minHeight = tall + 'px';
+    this.show(0, false, true);
+    // the first step plays when the board scrolls into view
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (!this.fig.isConnected) { io.disconnect(); return; } if (es.some(e => e.isIntersecting)) { io.disconnect(); if (this.i === 0) this.show(0, true); } }, { threshold: 0.6 });
+      io.observe(this.bv.svg);
+    } else this.show(0, true);
+  }
+  setStatic(i, atEnd) {
+    const s = this.b.steps[i], S = this.st[i];
+    const bv = this.bv;
+    bv.arrows([]); bv.marks([]);
+    bv.setPosition(atEnd ? S.end : S.start, false);
+    bv.dice(S.dice, S.who);
+    const cube = this.cubeAt(i, atEnd);
+    bv.cube(cube[0], cube[1]);
+  }
+  cubeAt(i, atEnd) {
+    // the cube as it stands at the start (or end) of step i
+    let c = [1, 0];
+    for (let j = 0; j <= i; j++) { const s = this.b.steps[j]; if (s.reset) c = [1, 0]; if (s.cube && (j < i || atEnd)) c = s.cube; }
+    return c;
+  }
+  finish(i) {
+    const s = this.b.steps[i], S = this.st[i], bv = this.bv;
+    const cube = this.cubeAt(i, true); bv.cube(cube[0], cube[1]);
+    if (S.moves.length) bv.arrows(S.moves.map(demoArrow));
+    bv.marks([].concat((s.marks || []).map(pt => ({ pt, kind: 'best' })), (s.bad || []).map(pt => ({ pt, kind: 'bad' }))));
+  }
+  async show(i, animate, initial) {
+    const tok = ++this.tok;
+    this.i = i;
+    const s = this.b.steps[i], S = this.st[i], n = this.st.length;
+    this.capEl.innerHTML = md(s.t || '');
+    this.numEl.textContent = n > 1 ? `Step ${i + 1} of ${n}` : 'Watch';
+    $$('.demo-dots i', this.fig).forEach((d, k) => d.classList.toggle('on', k === i));
+    $$('[data-d]', this.fig).forEach(btn => btn.disabled = (+btn.dataset.d < 0 ? i === 0 : i === n - 1));
+    if (initial) { this.setStatic(i, false); return; }
+    if (!animate || reduceMotion() || !S.moves.length) { this.setStatic(i, true); this.finish(i); return; }
+    this.setStatic(i, false);
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    // a step still playing stops the moment its lesson is closed (or hidden), sound included
+    const alive = () => tok === this.tok && this.fig.isConnected && this.fig.offsetParent !== null;
+    await wait(450); if (!alive()) return;
+    let pos = S.start;
+    for (const mv of S.moves) {
+      pos = demoApply(pos, mv);
+      this.bv.setPosition(pos, true);
+      FX.move(mv.hit);
+      await wait(620); if (!alive()) return;
+    }
+    this.finish(i);
+  }
+}
+function demoFigure(k, b) {
+  const n = b.steps.length;
+  return `<figure class="fig demo" id="ld-${k}">
+    <div class="board-wrap mini"></div>
+    <div class="demo-panel">
+      <div class="demo-head"><span class="demo-n"></span><button class="demo-replay" aria-label="Play this step again">${icon('replay')}<span>Replay</span></button></div>
+      <p class="demo-t"></p>
+      ${n > 1 ? `<div class="demo-nav"><button class="btn demo-b" data-d="-1">${icon('back')}<span>Back</span></button><span class="demo-dots" aria-hidden="true">${b.steps.map(() => '<i></i>').join('')}</span><button class="btn demo-b" data-d="1"><span>Next</span>${icon('chev')}</button></div>` : ''}
+    </div>
+    ${b.caption ? `<figcaption>${md(b.caption)}</figcaption>` : ''}
+  </figure>`;
+}
+
+/* ---------- The Learn map: 19 lessons and 5 boss games on the 24 points ---------- */
+const BOSSES = [
+  { id: 'b-found', who: 'Sunny', t: 'Win a game from the start', d: 'A full game from the opening position. Use your opening moves, count the pips and hit what you can.' },
+  { id: 'b-mid', who: 'Hugo', t: 'Keep him behind your prime', d: 'Two of Hugo’s checkers are stuck behind your five-point prime. Bring your back checkers home without letting them escape, then win the game.',
+    scen: { x: { 24: 2, 13: 2, 8: 2, 7: 2, 6: 3, 5: 2, 4: 2 }, o: { 2: 2, 12: 3, 17: 3, 19: 4, 20: 3 } } },
+  { id: 'b-end', who: 'Leo', t: 'Bear in safely', d: 'Leo holds your ace point and waits for a shot. Bring your last checkers home and bear off without leaving one.',
+    scen: { x: { 10: 1, 9: 1, 8: 2, 6: 3, 5: 3, 4: 2, 3: 2, 2: 1 }, o: { 1: 2, 19: 3, 20: 3, 21: 3, 22: 2, 23: 2 } } },
+  { id: 'b-cube', who: 'Nadia', t: 'Win the race, with the cube', d: 'A race where you lead 72 to 80 and are on roll. The cube is in play: double at the right moment, and decide well if she redoubles.', cube: true,
+    scen: { x: { 9: 1, 8: 1, 6: 3, 5: 3, 4: 3, 3: 2, 2: 2 }, o: { 16: 1, 17: 1, 19: 5, 20: 3, 21: 3, 22: 2 } } },
+  { id: 'b-mast', who: 'Kaito', t: 'The final exam', d: 'A full game with the cube against world-class play. Everything you have learned, in one game.', cube: true }
+];
+const MAP_UNITS = [
+  { name: 'Foundations', ids: ['rules', 'pips', 'openings', 'replies'], boss: 'b-found' },
+  { name: 'Middle game', ids: ['points', 'safety', 'hitting', 'priming', 'anchors', 'blitz', 'backgames'], boss: 'b-mid' },
+  { name: 'Endgame', ids: ['race', 'contactbearoff'], boss: 'b-end' },
+  { name: 'Doubling cube', ids: ['cube', 'racecube', 'match'], boss: 'b-cube' },
+  { name: 'Mastery', ids: ['improve', 'money', 'cheatsheet'], boss: 'b-mast' }
+];
+const bossById = id => BOSSES.find(b => b.id === id);
+function mapStops() {
+  const out = [];
+  MAP_UNITS.forEach((u, ui) => { u.ids.forEach(id => { if (window.LESSONS.some(l => l.id === id)) out.push({ kind: 'lesson', id, ui }); }); out.push({ kind: 'boss', id: u.boss, ui }); });
+  return out;
+}
+function stopDone(s) { return s.kind === 'lesson' ? !!Store.s.lessons[s.id] : !!(Store.s.flags.boss || {})[s.id]; }
+function bossScen(b) { return b.scen ? Object.assign({ id: b.id, t: 'Boss game: ' + b.t, d: b.d }, b.scen) : null; }
+function scenById(id) { const sc = SCENARIOS.find(s => s.id === id); if (sc) return sc; const b = bossById(id); return b ? bossScen(b) : null; }
+function startBoss(b) {
+  FX.tap();
+  const L = BG.LEVELS[lv(b.who)];
+  const go = () => Play.startGame(lv(b.who), { scen: bossScen(b), boss: b.id, cubeOn: b.cube ? true : undefined });
+  const s = sheet(`<div class="boss-intro">${avatar(lv(b.who), 'lg')}<p class="eyebrow">Boss game</p><h2>${esc(b.t)}</h2><p class="muted">${esc(L.name)} · ${L.elo} · ${esc(L.title)}</p><p>${esc(b.d)}</p><p class="small muted">Win the game to beat ${esc(L.name)}. ${b.scen ? 'You start from a set position and roll first.' : 'It starts from the opening position.'}${b.cube ? ' The doubling cube is in play.' : ''}</p></div>
+    <div class="sheet-actions"><button class="btn primary" data-x="go">Play ${esc(L.name)}</button><button class="btn" data-x="close">Not now</button></div>`);
+  $('[data-x=go]', s).onclick = () => { closeSheet(); go(); };
+  $('[data-x=close]', s).onclick = closeSheet;
+}
+
+const LearnMap = {
+  seen: null, sel: null,
+  mount(main) {
+    const host = $('#lmap-b', main); if (!host) return;
+    const stops = mapStops(), first = stops.findIndex(s => !stopDone(s)), prog = first < 0 ? stops.length : first;
+    const from = this.seen != null && this.seen < prog ? this.seen : prog;
+    this.seen = prog;
+    // the card follows your checker whenever your progress has moved on since the last visit
+    if (this.sel == null || this.selFor !== prog || this.sel >= stops.length) { this.sel = Math.min(prog, stops.length - 1); this.selFor = prog; }
+    const bv = new BoardView(host, {}), svg = bv.svg;
+    svg.setAttribute('aria-label', 'Your progress through the lessons, drawn on a backgammon board');
+    svg.classList.add('lmap-svg');
+    const { G, pointX, isTop } = BoardView.geom;
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+    const ptOf = i => 24 - i;
+    const xy = i => { if (i >= stops.length) return [G.trayX + (G.TRAY - 6) / 2, G.BOT - G.PH / 2]; const pt = ptOf(i); return [pointX(pt), isTop(pt) ? G.TOP + G.R + 3 : G.BOT - G.R - 3]; };
+    // points you have not reached yet fade back
+    svg.querySelectorAll('.b-pt').forEach((p, j) => p.classList.toggle('pt-ahead', ptOf(j + 1) > prog));
+    // a segment of the route, from stop i-1 to stop i (12 = the turn at the left edge, the last one = off the board)
+    const seg = i => {
+      const [x0, y0] = xy(i - 1), [x1, y1] = xy(i);
+      if (i === 12) return ` C${G.L + 3} ${y0} ${G.L + 3} ${y1} ${x1} ${y1}`;
+      if (i === stops.length) return ` C${x0 + 16} ${y0} ${x1} ${y1 + 40} ${x1} ${y1 + 14}`;
+      return ` L${x1} ${y1}`;
+    };
+    const route = n => { let d = `M${xy(0)[0]} ${xy(0)[1]}`; for (let i = 1; i <= n; i++) d += seg(i); return d; };
+    const L = mk('g', { class: 'lmap-l' }, svg);
+    mk('path', { d: route(stops.length), class: 'lm-route' }, L);
+    if (prog > 0) mk('path', { d: route(prog), class: 'lm-done-route' }, L);
+    // unit names in the middle of the board
+    const midTop = G.TOP + G.PH + 18, midBot = G.BOT - G.PH - 12;
+    const cx = (a, b) => (pointX(a) + pointX(b)) / 2;
+    [['Foundations', cx(24, 20), midTop], ['Middle game', cx(18, 13), midTop], ['Endgame', cx(11, 9), midBot], ['Doubling cube', cx(8, 5), midBot], ['Mastery', cx(4, 1), midBot]]
+      .forEach(([t, x, y], ui) => { const tx = mk('text', { x, y, class: 'lm-unit' + (stops.some((s, i) => s.ui === ui && i <= prog) ? ' on' : ''), 'text-anchor': 'middle' }, L); tx.textContent = t; });
+    // the finish: off the board
+    const [tx, ty] = xy(stops.length);
+    const graduated = prog >= stops.length;
+    const fin = mk('g', { class: 'lm-fin' + (graduated ? ' done' : ''), transform: `translate(${tx} ${ty})` }, L);
+    if (graduated) { fin.setAttribute('data-grad', '1'); fin.setAttribute('role', 'button'); fin.setAttribute('tabindex', '0'); fin.setAttribute('aria-label', 'Your graduate card'); }
+    const finIn = mk('g', { class: 'lm-fin-in' }, fin);
+    mk('circle', { r: 12 }, finIn);
+    mk('path', { d: 'M-5 -5h10v3.5a5 5 0 0 1-10 0z M-2.5 5h5 M0 3.5v1.5 M-5 -3h-2.2a2.2 2.2 0 0 0 2.2 3 M5 -3h2.2a2.2 2.2 0 0 1-2.2 3' }, finIn);
+    // the stops
+    stops.forEach((s, i) => {
+      const [x, y] = xy(i), done = i < prog, cur = i === prog;
+      const g = mk('g', { class: 'lm-stop' + (done ? ' done' : cur ? ' cur' : '') + (s.kind === 'boss' ? ' boss' : ''), transform: `translate(${x} ${y})`, 'data-i': i, tabindex: 0, role: 'button' }, L);
+      const lesson = s.kind === 'lesson' ? window.LESSONS.find(l => l.id === s.id) : null, boss = s.kind === 'boss' ? bossById(s.id) : null;
+      g.setAttribute('aria-label', (lesson ? lesson.title : 'Boss game: ' + boss.who) + (done ? ', done' : cur ? ', up next' : ''));
+      if (i === this.sel) mk('circle', { r: s.kind === 'boss' ? 17.5 : 15, class: 'lm-sel' }, g);
+      if (boss) {
+        mk('circle', { r: 13.2, class: 'lm-boss-ring' }, g);
+        mk('clipPath', { id: 'lmclip-' + i }, g).appendChild(mk('circle', { r: 11.6 }));
+        mk('image', { href: Avatar.uri(lv(boss.who)), x: -11.6, y: -11.6, width: 23.2, height: 23.2, 'clip-path': `url(#lmclip-${i})`, class: 'lm-av' }, g);
+        const badge = mk('g', { class: 'lm-badge', transform: `translate(9.5 ${isTop(ptOf(i)) ? 9.5 : -9.5})` }, g);
+        mk('circle', { r: 5.6 }, badge);
+        if (done) mk('path', { d: 'M-2.6 0 l1.8 1.8 l3.4 -3.6', class: 'lm-tick' }, badge);
+        else mk('path', { d: 'M-3.2 2 l0 -3.6 l1.6 1.4 l1.6 -2.4 l1.6 2.4 l1.6 -1.4 l0 3.6 z', class: 'lm-crown' }, badge);
+      } else if (done) {
+        mk('circle', { r: 10, class: 'lm-dot' }, g);
+        mk('path', { d: 'M-4 0 l2.8 2.8 l5.2 -5.6', class: 'lm-tick' }, g);
+      } else {
+        mk('circle', { r: 9.4, class: 'lm-dot' }, g);
+        const n = mk('text', { y: 3.3, 'text-anchor': 'middle', class: 'lm-n' }, g); n.textContent = i + 1;
+      }
+    });
+    // your checker
+    const meXY = i => { const [x, y] = xy(i); if (i < stops.length && stops[i].kind === 'boss') return [x, y + (isTop(ptOf(i)) ? 2 * G.R + 4 : -2 * G.R - 4)]; return [x, y]; };
+    const me = mk('g', { class: 'lm-me' }, L);
+    mk('circle', { r: G.R + 2, class: 'lm-pulse' }, me);
+    const ck = mk('g', { class: 'ck ck-h' }, me);
+    mk('circle', { r: G.R, cx: 0.9, cy: 1.6, class: 'ck-shadow' }, ck);
+    mk('circle', { r: G.R, class: 'ck-body' }, ck);
+    mk('circle', { r: G.R - 4, class: 'ck-ring' }, ck);
+    mk('rect', { x: -11.5, y: -3.7, width: 23, height: 7.4, rx: 2.6, class: 'ck-slab' }, ck);
+    mk('line', { x1: -8, y1: -1.9, x2: 8, y2: -1.9, class: 'ck-slab-hi' }, ck);
+    me.setAttribute('data-i', Math.min(prog, stops.length - 1));
+    const place = (i, anim) => { const [x, y] = meXY(i); me.style.transition = anim ? '' : 'none'; me.style.transform = `translate(${x}px, ${y}px)`; };
+    place(from, false);
+    if (from < prog && !reduceMotion()) {
+      // walk forward to the new stop after a finished lesson or a beaten boss
+      let i = from;
+      const step = () => { if (!me.isConnected) return; i++; place(i, true); if (i < prog) setTimeout(step, 380); else if (prog >= stops.length) setTimeout(() => me.classList.add('gone'), 420); };
+      setTimeout(step, 450);
+    } else { place(prog, false); if (prog >= stops.length) me.classList.add('gone'); }
+    if (graduated && !Store.s.flags.grad) {
+      // the first visit after the last boss: the checker comes off, the trophy pops, then the graduate card
+      const walk = from < prog && !reduceMotion() ? 450 + (prog - from) * 380 : 0;
+      setTimeout(() => {
+        if (!fin.isConnected) return;
+        if (!reduceMotion()) {
+          finIn.classList.add('pop');
+          for (let k = 0; k < 2; k++) { const c = mk('circle', { r: 12, class: 'lm-burst' }, finIn); c.style.animationDelay = (k * 180) + 'ms'; }
+        }
+        FX.win();
+        setTimeout(() => { if (fin.isConnected && !Store.s.flags.grad) Grad.show(true); }, reduceMotion() ? 200 : 1150);
+      }, walk + 300);
+    }
+    svg.addEventListener('click', e => {
+      if (e.target.closest('[data-grad]')) { e.stopPropagation(); FX.tap(); Grad.show(); return; }
+      const g = e.target.closest('[data-i]'); if (!g) return; e.stopPropagation(); this.select(+g.dataset.i, main);
+    });
+    svg.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const t = e.target;
+      if (t.dataset && t.dataset.grad) { e.preventDefault(); Grad.show(); }
+      else if (t.dataset && t.dataset.i) { e.preventDefault(); this.select(+t.dataset.i, main); }
+    });
+    this.card(main, stops, prog);
+  },
+  select(i, main) {
+    FX.tap(); this.sel = i;
+    const wrap = $('#lmap-b', main); if (!wrap) return;
+    wrap.innerHTML = ''; this.seen = null; this.mount(main);
+  },
+  card(main, stops, prog) {
+    const el = $('#lmap-c', main); if (!el) return;
+    const i = this.sel, s = stops[i], unit = MAP_UNITS[s.ui].name, done = stopDone(s);
+    if (s.kind === 'lesson') {
+      const l = window.LESSONS.find(x => x.id === s.id);
+      el.innerHTML = `<span class="lmc-badge num">${i + 1}</span><span class="lmc-main"><span class="row-k">${esc(unit)} · ${l.mins} min</span><span class="lmc-t">${esc(l.title)}</span><span class="lmc-d">${done ? 'Done' : i === prog ? 'Up next' : 'Not started'} · ${esc(l.summary)}</span></span><button class="btn ${done ? '' : 'primary'} lmc-go" data-go>${done ? 'Review' : 'Start'}</button>`;
+      $('[data-go]', el).onclick = () => { FX.tap(); Learn.open(l.id); };
+    } else {
+      const b = bossById(s.id), L = BG.LEVELS[lv(b.who)];
+      el.innerHTML = `<span class="lmc-badge">${avatar(lv(b.who))}</span><span class="lmc-main"><span class="row-k">Boss · ${esc(unit)}</span><span class="lmc-t">${esc(L.name)} <span class="muted">${L.elo}</span></span><span class="lmc-d">${done ? 'Beaten · ' : ''}${esc(b.t)}</span></span><button class="btn ${done ? '' : 'gold'} lmc-go" data-go>${done ? 'Rematch' : 'Play'}</button>`;
+      $('[data-go]', el).onclick = () => startBoss(b);
+    }
+  }
+};
+
+/* ---------- Graduation: every lesson read and every boss beaten ---------- */
+const Grad = {
+  stats() {
+    const S = Store.s, real = t => typeof t === 'number' && t > 1e12;
+    const marks = Object.values(S.lessons).concat(Object.values(S.flags.boss || {})).filter(real);
+    const starts = marks.concat(S.games.map(g => g.t).filter(real));
+    const end = marks.length ? Math.max(...marks) : Date.now();
+    const start = starts.length ? Math.min(...starts) : end;
+    const day = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+    const days = Math.max(1, Math.round((day(end) - day(start)) / 864e5) + 1);
+    const sk = skill(), now = sk ? Math.round(sk.rating) : null;
+    // where you started: the average of your first five rated games, once there are later games to compare with
+    const rv = ratedGames().slice().reverse().map(g => BG.ratingFromPR(g.pr));
+    const then = now != null && rv.length >= 6 ? Math.round(rv.slice(0, 5).reduce((a, b) => a + b, 0) / 5) : null;
+    return { end, days, games: S.games.length, now, then };
+  },
+  text(st) {
+    let t = `I finished all ${window.LESSONS.length} lessons and beat all ${BOSSES.length} boss games in Gammonwise.`;
+    if (st.then != null) t += ` My backgammon rating went from ${st.then} to ${st.now} in ${st.games} game${st.games === 1 ? '' : 's'}.`;
+    else if (st.now != null) t += ` My backgammon rating is ${st.now}.`;
+    return t;
+  },
+  show(first) {
+    if (first) { Store.s.flags.grad = Date.now(); Store.save(); }
+    const st = this.stats(), dl = st.then != null ? st.now - st.then : 0;
+    const date = new Date(st.end).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    const b = sheet(`<div class="grad">
+        <div class="grad-badge" aria-hidden="true">${ICONS.trophy}</div>
+        <p class="eyebrow">Gammonwise graduate</p>
+        <h2>You finished the board</h2>
+        <p class="grad-when">${window.LESSONS.length} lessons and ${BOSSES.length} boss games</p><p class="grad-when">Finished ${esc(date)}</p>
+        ${st.then != null ? `<div class="grad-rating">
+            <div class="grad-r"><span class="grad-v mono">${st.then}</span><span class="grad-l">Started</span></div>
+            <span class="grad-d ${dl > 0 ? 'up' : ''}">${dl > 0 ? '+' + dl : dl < 0 ? '−' + Math.abs(dl) : '±0'}</span>
+            <div class="grad-r"><span class="grad-v mono">${st.now}</span><span class="grad-l">Now</span></div>
+          </div><p class="grad-level">${esc(levelTag(st.now))}</p>`
+        : st.now != null ? `<div class="grad-rating one"><div class="grad-r"><span class="grad-v mono">${st.now}</span><span class="grad-l">Your rating · ${esc(levelTag(st.now))}</span></div></div>` : ''}
+        <div class="grad-bosses">${BOSSES.map(x => avatar(lv(x.who))).join('')}</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-v">${st.games}</div><div class="stat-l">Game${st.games === 1 ? '' : 's'}</div></div>
+        <div class="stat"><div class="stat-v">${st.days}</div><div class="stat-l">Day${st.days === 1 ? '' : 's'}</div></div>
+        <div class="stat"><div class="stat-v">${BOSSES.length}/${BOSSES.length}</div><div class="stat-l">Bosses</div></div>
+      </div>
+      <div class="sheet-actions"><button class="btn primary" data-x="play">Keep playing</button><button class="btn" data-x="copy">Copy result</button></div>`);
+    $('[data-x=play]', b).onclick = () => { closeSheet(); Nav.go('play'); };
+    $('[data-x=copy]', b).onclick = async () => {
+      const text = this.text(st);
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { }
+      if (!ok) {
+        try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e) { }
+      }
+      FX.tap();
+      toast(ok ? 'Copied. Paste it into a message to share it.' : 'Copying is not available here.');
+    };
+  }
+};
+
 const Learn = {
   render(main) {
-    const done = Store.s.lessons;
-    const units = [];
-    window.LESSONS.forEach(l => { let u = units.find(x => x.name === l.unit); if (!u) units.push(u = { name: l.unit, items: [] }); u.items.push(l); });
+    const done = Store.s.lessons, beaten = Store.s.flags.boss || {};
     const nDone = window.LESSONS.filter(l => done[l.id]).length;
-    const next = window.LESSONS.find(l => !done[l.id]);
-    const plan = planNext();
     main.innerHTML = `<section class="tabv learn">
       <header class="lt"><h1>Learn</h1><span class="lt-meta mono">${nDone}/${window.LESSONS.length}</span></header>
-      <p class="lt-sub">${window.LESSONS.length} short lessons built on the ideas of the game’s great teachers, each with practice checked by the engine.</p>
-      <button class="plan-mini" id="l-plan"><span class="ring sm" style="--p:${plan.done ? 1 : (plan.stat.reduce((a, s) => a + s.done, 0) / plan.stat.reduce((a, s) => a + s.total, 0)).toFixed(3)}" aria-hidden="true"></span>
-        <span class="row-main"><span class="row-t">Your plan</span><span class="row-d">${plan.done ? 'All eight stages complete' : 'Stage ' + (plan.stage + 1) + ': ' + esc(plan.st.st.title)}</span></span>${icon('chev', 'row-chev')}</button>
-      ${next ? `<button class="feature" data-l="${next.id}"><span class="feature-k">${nDone ? 'Continue' : 'Start here'} · ${next.mins} min</span><span class="feature-t">${esc(next.title)}</span><span class="feature-d">${esc(next.summary)}</span></button>` : ''}
-      ${units.map(u => `<p class="sec">${esc(u.name)}</p><div class="group">${u.items.map(l => `<button class="row lesson ${done[l.id] ? 'done' : ''}" data-l="${l.id}"><span class="ls-check" aria-hidden="true">${done[l.id] ? '✓' : ''}</span><span class="row-main"><span class="row-t">${esc(l.title)}</span><span class="row-d">${esc(l.summary)}</span></span><span class="ls-m mono">${l.mins}m</span></button>`).join('')}</div>`).join('')}
+      <p class="lt-sub">Your checker travels round the board: one lesson on each point, and a boss game at the end of every unit.</p>
+      <div class="lmap"><div class="board-wrap lmap-board" id="lmap-b"></div></div>
+      <div class="lmap-card" id="lmap-c"></div>
+      ${MAP_UNITS.map(u => {
+        const ls = u.ids.map(id => window.LESSONS.find(l => l.id === id)).filter(Boolean), b = bossById(u.boss), L = BG.LEVELS[lv(b.who)];
+        const nd = ls.filter(l => done[l.id]).length + (beaten[b.id] ? 1 : 0);
+        return `<div class="sec-row"><p class="sec">${esc(u.name)}</p><span class="sec-c mono">${nd}/${ls.length + 1}</span></div><div class="group">${ls.map(l => `<button class="row lesson ${done[l.id] ? 'done' : ''}" data-l="${l.id}"><span class="ls-check" aria-hidden="true">${done[l.id] ? '✓' : ''}</span><span class="row-main"><span class="row-t">${esc(l.title)}</span><span class="row-d">${esc(l.summary)}</span></span><span class="ls-m mono">${l.mins}m</span></button>`).join('')}
+          <button class="row lesson boss-row ${beaten[b.id] ? 'done' : ''}" data-boss="${b.id}"><span class="ls-av">${avatar(lv(b.who), 'sm')}</span><span class="row-main"><span class="row-t">Boss game: ${esc(L.name)}</span><span class="row-d">${esc(b.t)}</span></span><span class="ls-m mono">${beaten[b.id] ? '✓' : L.elo}</span></button></div>`;
+      }).join('')}
     </section>`;
     $$('[data-l]', main).forEach(b => b.onclick = () => this.open(b.dataset.l));
-    $('#l-plan').onclick = () => PathView.show();
+    $$('[data-boss]', main).forEach(b => b.onclick = () => startBoss(bossById(b.dataset.boss)));
+    LearnMap.mount(main);
   },
   open(id, o = {}) {
     const l = window.LESSONS.find(x => x.id === id);
@@ -5888,8 +6431,9 @@ const Learn = {
   },
   renderLesson(main, l, first) {
     const idx = window.LESSONS.indexOf(l), next = window.LESSONS[idx + 1];
-    const boards = [];
+    const boards = [], demos = [];
     const html = l.body.map((b, k) => {
+      if (b.demo) { demos.push([k, b]); return demoFigure(k, b); }
       if (b.p) return `<p>${md(b.p)}</p>`;
       if (b.h) return `<h3>${esc(b.h)}</h3>`;
       if (b.list) return `<ul>${b.list.map(x => `<li>${md(x)}</li>`).join('')}</ul>`;
@@ -5905,6 +6449,10 @@ const Learn = {
       <p class="small muted">Next, a short game against Pip that walks you through your first few turns.</p></article>` : `<div class="lesson-end"><button class="btn primary big" id="l-done">${Store.s.lessons[l.id] ? 'Completed ✓' : 'Mark complete'}</button>${next ? `<button class="btn big" id="l-next">Next lesson</button>` : ''}</div>
       ${next ? `<p class="small muted">Next: ${esc(next.title)}</p>` : ''}</article>`}`;
     boards.forEach(([k, spec]) => { const bv = new BoardView($('#lb-' + k), {}); bv.setPosition(parseSpec(spec), false); bv.cube(1, 0); });
+    demos.forEach(([k, b]) => {
+      try { new LessonDemo($('#ld-' + k), b); }
+      catch (e) { console.error('lesson demo', l.id, k, e); const f = $('#ld-' + k), bv = new BoardView($('.board-wrap', f), {}); bv.setPosition(parseSpec(b.demo), false); $('.demo-panel', f).remove(); }
+    });
     $$('[data-ex]', main).forEach(btn => btn.onclick = () => startExercise(l.body[+btn.dataset.ex], l));
     if (first) { $('#l-guide').onclick = () => { FX.tap(); if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); } Guide.begin(); }; return; }
     $('#l-done').onclick = () => { if (!Store.s.lessons[l.id]) { Store.s.lessons[l.id] = Date.now(); markDay(); Store.save(); FX.good(); } $('#l-done').textContent = 'Completed ✓'; toast('Lesson complete'); };
@@ -6125,8 +6673,8 @@ const Tour = {
     return [
       { k: 'Welcome', h: 'Your backgammon coach', p: [`${APP_NAME} teaches you to play backgammon well. Play opponents at your level, get honest feedback on every move, and practise exactly what you get wrong.`],
         stage: `<div class="tr-logo tr-in">${LOGO.replace('class="logo-mark"', 'class="tr-logo-svg"')}</div>` },
-      { k: 'Play', h: 'Sixteen opponents, one at your level', p: [`From ${esc(L[0].name)}, who is still learning the rules, to ${esc(pick('Kaito').name)}, who plays at world-class level. Each has a measured rating and a style of their own.`],
-        pts: ['Create your own opponents', 'Play a friend on one phone', 'Classic scenarios and Nackgammon'],
+      { k: 'Play', h: 'Sixteen opponents, or build your own', p: [`From ${esc(L[0].name)}, still learning the rules, to ${esc(pick('Kaito').name)} at world-class level, each with a measured rating and style. Or build your own: pick their look, strength, playing style and doubling habits.`],
+        pts: ['Play a friend on one phone', 'Classic scenarios and Nackgammon'],
         stage: `<div class="tr-ladder tr-in">${ladder.map(b => `<div>${avatar(b.id)}<b>${esc(b.name)}</b><i>${b.elo}</i></div>`).join('')}</div>` },
       { k: 'Coach', h: 'A coach on every move', p: ['Every move and cube decision is graded, from Best to Blunder. When there was a better play, you see it on the board, replayed checker by checker, with a plain explanation of why.'],
         pts: ['Choose Warn me, Live or Silent coaching', 'Tap ? next to any number to see what it means'],
@@ -6135,7 +6683,7 @@ const Tour = {
         stage: `<div class="tr-card tr-in"><div class="tr-row"><span class="stat-l">Won 2 pts vs Leo</span><b>PR 9.4</b></div>
           <svg viewBox="0 0 320 110" aria-hidden="true"><line x1="0" y1="55" x2="320" y2="55" stroke="var(--line)" stroke-dasharray="3 4"/><path d="M0 55 C30 50 50 62 80 58 S130 30 160 42 S210 78 240 60 S290 22 320 12" fill="none" stroke="var(--brass)" stroke-width="3" stroke-linecap="round"/><path d="M160 36 l6 6 l-6 6 l-6 -6 z" fill="var(--blund)"/><circle cx="240" cy="60" r="4.5" fill="var(--blund)"/></svg>
           <div class="tr-row"><span class="stat-l">Luck vs skill</span><span style="font-weight:700">A bit lucky</span></div><div class="tr-meter"><i></i></div></div>` },
-      { k: 'Learn', h: 'Nineteen lessons, from the rules to match play', p: ['Short lessons with real positions: the basics, priming, back games, bearing off and the doubling cube. Each one ends with practice checked by the engine.'],
+      { k: 'Learn', h: 'Nineteen lessons, from the rules to match play', p: ['The board plays out each idea as you read. Your checker moves round a map as you go, with a boss game to end each unit.'],
         stage: `<div class="tr-units tr-in">${[['Foundations', 4], ['Middle game', 7], ['Endgame', 2], ['The doubling cube', 3], ['Mastery and more', 3]].map(([n, c]) => `<div>${n}<span>${c} lesson${c > 1 ? 's' : ''}</span></div>`).join('')}</div>` },
       { k: 'Train', h: 'Practise what you get wrong', p: ['A daily mix of ten positions, nearly 1,000 puzzles sorted by theme, cube quizzes, and a mistake bank that fills itself from your own games.'],
         stage: `<div class="tr-tiles tr-in"><div><b>Daily mix</b><span>Ten positions, weighted to your weak spots</span></div><div><b>990</b><span>Puzzles by theme</span></div><div><b>275</b><span>Double or take?</span></div><div><b>Your games</b><span>Mistake bank</span></div><div><b>Pip count</b><span>Timed drills</span></div></div>` },
@@ -6434,7 +6982,7 @@ const InfoPages = {
         <div class="group"><h3>What do numbers like −0.166 mean?</h3><p>They are points per game. <button class="btn small" data-numhelp>Read the full explanation</button></p></div>
         <div class="group"><h3>How do I move my progress to a new phone?</h3><p>On the old phone, open Settings and copy a backup code. On the new phone, open Settings and restore from it. Progress is merged, so nothing on the new phone is lost.</p></div>
         <div class="group"><h3>I deleted the app. Can I get my progress back?</h3><p>Progress is stored only on your device, so it is removed with the app. If you saved a backup code first, restore from it after reinstalling.</p></div>
-        <div class="group"><h3>How strong are the bots?</h3><p>Sixteen opponents range from about 720 to 2200 in estimated rating. Each one's strength is set by its measured error rate against the engine, and ratings use the scale eXtreme Gammon publishes for error rates.</p></div>
+        <div class="group"><h3>How strong are the bots?</h3><p>Sixteen opponents range from about 720 to 2200 in estimated rating. Each one's strength is set by its measured error rate against the engine, and ratings use the scale eXtreme Gammon publishes for error rates. You can also create your own opponents and choose their strength, playing style and doubling habits.</p></div>
         <div class="group"><h3>How are moves graded?</h3><p>The engine compares your play with the best play it finds, by how many points per game it costs: Best, Excellent, Good, Inaccuracy, Mistake or Blunder. Cube decisions are graded the same way.</p></div>
         <div class="group"><h3>Does ${APP_NAME} need the internet?</h3><p>No. Everything, including the engine, runs on your device.</p></div>
         <div class="group"><h3>Is there real-money play?</h3><p>No. ${APP_NAME} is for learning and practice only. There are no wagers, prizes or purchases.</p></div>
