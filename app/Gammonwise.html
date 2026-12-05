@@ -3902,7 +3902,9 @@ const Play = {
     if (G.phase === 'move' && G.dice) { this.beginMove(); return; }
     this.preroll();
   },
-  canHumanDouble() { const G = this.G; return G.cubeOn && (G.owner === 0 || G.owner === 1) && G.cube < 64; },
+  // the guided first game: nobody can double while the tutorial is on (or in the first six turns each), so it can't end early
+  tutLock() { const G = this.G; return !!(G && G.tut && ((typeof Guide !== 'undefined' && Guide.on) || G.log.filter(e => e.k === 'move').length < 12)); },
+  canHumanDouble() { const G = this.G; return G.cubeOn && (G.owner === 0 || G.owner === 1) && G.cube < 64 && !this.tutLock(); },
   preroll() {
     const G = this.G;
     G.phase = 'preroll'; G.turn = 'h'; G.dice = null; this.pre = null; this.missedDbl = null;
@@ -4175,13 +4177,13 @@ const Play = {
     this.refresh();
     const speed = Store.s.settings.speed || 1;
     const bpos = flip(G.pos);
-    if (!useExisting && G.cubeOn && (G.owner === 0 || G.owner === -1) && G.cube < 64 && G.log.length > 1 && !(G.tut && G.log.filter(e => e.k === 'move').length < 12)) {
+    if (!useExisting && G.cubeOn && (G.owner === 0 || G.owner === -1) && G.cube < 64 && G.log.length > 1 && !this.tutLock()) {
       const r = await Eng.q('botDouble', { pos: bpos, owner: G.owner === -1 ? 1 : 0, level: G.bot, L: G.L });
       if (!alive()) return;
       if (r.double) {
         G.log.push({ k: 'cube', who: 'b', a: 'double', pos: bpos, owner: G.owner === -1 ? 1 : 0 });
         FX.haptic('heavy');
-        const choice = await ask(`<div class="ask-bot">${avatar(G.bot, 'lg')}<h3>${esc(gL(G).name)} doubles</h3></div>${sayBubble(G.bot, botLine(G.bot, 'dbl'), true)}<p>The stakes go to <strong>${G.cube * 2}</strong>. Take and play on (you will own the cube), or pass and lose ${G.cube} point${G.cube > 1 ? 's' : ''} now.</p>`, [['take', 'Take'], ['pass', 'Pass']], false);
+        const choice = await ask(`<div class="ask-bot">${avatar(G.bot, 'lg')}<h3>${esc(gL(G).name)} doubles</h3></div>${sayBubble(G.bot, botLine(G.bot, 'dbl'), true)}<p>The stakes go to <strong>${G.cube * 2}</strong>. Take and play on (you will own the cube), or pass and lose ${G.cube} point${G.cube > 1 ? 's' : ''} now.</p>${Store.s.games.length < 5 ? '<p class="small muted">Rule of thumb: take if you expect to win at least one game in four from here. Passing loses the point for sure; a take you lose costs two, but winning one in four makes up for it.</p>' : ''}`, [['take', 'Take'], ['pass', 'Pass']], false);
         const fb = await Eng.q('cubeFeedback', { pos: bpos, owner: G.owner === -1 ? 1 : 0, action: choice });
         G.log.push({ k: 'cube', who: 'h', a: choice, pos: bpos, owner: G.owner === -1 ? 1 : 0, fb });
         this.lastFb = Object.assign({ kind: 'cube' }, fb);
@@ -4350,7 +4352,7 @@ const Play = {
       </div>
       <div class="stat-row">
         <div class="stat"><div class="stat-v">${summary.n ? summary.pr.toFixed(1) : '–'}</div><div class="stat-l">Your PR</div></div>
-        <div class="stat"><div class="stat-v">${summary.n ? BG.ratingFromPR(summary.pr) : '–'}</div><div class="stat-l">Game rating</div></div>
+        <div class="stat"><div class="stat-v">${summary.n >= 15 ? BG.ratingFromPR(summary.pr) : '–'}</div><div class="stat-l">${summary.n && summary.n < 15 ? 'Too short to rate' : 'Game rating'}</div></div>
         <div class="stat"><div class="stat-v">${summary.errors}</div><div class="stat-l">Mistakes</div></div>
       </div>
       ${worst ? (worst.k === 'move' ? `<p class="small">Biggest error: move ${worst.mn} (${worst.d.join('-')}). You played <span class="mono">${esc(sf(worst).played || worst.n)}</span>; best was <span class="mono">${esc(sf(worst).best)}</span>.</p>` : `<p class="small">Biggest error: a cube decision (you chose to ${esc(worst.a === 'nodouble' ? 'not double' : worst.a)}; the right call was ${esc((sf(worst).verdict || '').toLowerCase())}).</p>`) : summary.n ? '<p class="small">No real mistakes this game. Excellent play.</p>' : ''}
@@ -4755,7 +4757,7 @@ const Review = {
       <section class="review">
         <div class="rv-sum">
           <div><p class="eyebrow">${pnp ? `${esc(nm[0])} vs ${esc(nm[1])}${rec.result ? ' · ' + esc(nm[rec.result.side || 0]) + ' won ' + rec.result.pts : ''}` : `${won ? 'Won' : 'Lost'} ${rec.result ? rec.result.pts + ' pt' + (rec.result.pts > 1 ? 's' : '') : ''} vs ${esc(L.name)}`}</p>
-          <h2 class="rv-h">${pnp ? `${esc(nm[0])} ${prH.toFixed(1)} <span class="muted">·</span> ${esc(nm[1])} ${prB == null ? '…' : prB.toFixed(1)}` : `PR ${prH.toFixed(1)} <span class="muted">· ${BG.ratingFromPR(prH)}</span>`}</h2></div>
+          <h2 class="rv-h">${pnp ? `${esc(nm[0])} ${prH.toFixed(1)} <span class="muted">·</span> ${esc(nm[1])} ${prB == null ? '…' : prB.toFixed(1)}` : (st.h.n >= 15 ? `PR ${prH.toFixed(1)} <span class="muted">· ${BG.ratingFromPR(prH)}</span>` : `PR ${prH.toFixed(1)} <span class="muted">· short game, ${st.h.n} decision${st.h.n === 1 ? '' : 's'}</span>`)}</h2></div>
           <div class="rv-cols">
             <div><span class="stat-l">${esc(nm[0])}</span><span>${st.h.errs} error${st.h.errs === 1 ? '' : 's'}</span><span class="muted">Dice luck <span class="mono">${eqf(st.h.luck)}</span></span></div>
             <div><span class="stat-l">${esc(nm[1])}</span><span>${prB == null ? 'Analysing…' : 'PR ' + prB.toFixed(1)}${pnp ? ' · ' + st.b.errs + ' error' + (st.b.errs === 1 ? '' : 's') : ''}</span><span class="muted">Dice luck <span class="mono">${eqf(st.b.luck)}</span></span></div>
@@ -5925,7 +5927,8 @@ const Profile = {
     const S = Store.s, sk = skill();
     const games = S.games;
     const cats = [['opening', 'Openings'], ['middle', 'Middle game'], ['race', 'Racing'], ['bearoff', 'Bearing off'], ['cube', 'Cube']];
-    const catPR = cats.map(([k, l]) => ({ k, l, n: S.cats[k][1], pr: S.cats[k][1] ? 500 * S.cats[k][0] / S.cats[k][1] : null }));
+    // a phase needs some decisions before its error rate means anything: 20 checker moves, or 5 cube decisions
+    const catPR = cats.map(([k, l]) => { const n = S.cats[k][1], need = k === 'cube' ? 5 : 20; return { k, l, n, need, pr: n >= need ? 500 * S.cats[k][0] / n : null }; });
     const maxPR = Math.max(20, ...catPR.filter(c => c.pr != null).map(c => c.pr));
     const wins = games.filter(g => g.res === 'W').length, pts = games.reduce((a, g) => a + g.pts, 0);
     main.innerHTML = `<section class="tabv profile">
@@ -5941,13 +5944,13 @@ const Profile = {
       </div>
       <p class="sec">Where you lose the most</p>
       <div class="group pad cats">${catPR.map(c => `<div class="cat"><span class="cat-l">${c.l}</span><span class="cat-bar"><i class="${c.pr == null ? '' : c.pr > 15 ? 'hi' : c.pr > 8 ? 'mid' : 'lo'}" style="width:${c.pr == null ? 0 : Math.min(100, 100 * c.pr / maxPR).toFixed(0)}%"></i></span><span class="cat-v mono">${c.pr == null ? '–' : c.pr.toFixed(1)}</span></div>`).join('')}
-        <p class="small muted">Error rate (PR) by game phase. Lower is better; the longest bar is where practice pays off most.</p></div>
+        <p class="small muted">Error rate (PR) by game phase. Lower is better; the longest bar is where practice pays off most.${catPR.some(c => c.pr == null) ? ' Each phase shows once it has enough decisions: 20 moves, or 5 cube decisions.' : ''}</p></div>
       <p class="sec">Record against your opponents</p>
       <div class="group">${BG.LEVELS.concat([echoLevel()], (S.custom || []).map(customLevel)).map(L => { const r = S.bots[L.id]; return r ? `<div class="row static br">${avatar(L.id, 'sm')}<span class="row-main"><span class="row-t">${esc(L.name)} <span class="row-tag">${L.elo}</span></span></span><span class="mono">${r.w}–${r.l}</span><span class="mono br-pts ${r.pts >= 0 ? 'pos' : 'neg'}">${r.pts > 0 ? '+' : r.pts < 0 ? '−' : ''}${Math.abs(r.pts)}</span></div>` : ''; }).join('') || '<div class="row static"><span class="row-d">No games yet. Your record appears here.</span></div>'}</div>
       ${S.family.length ? `<p class="sec">Two-player games</p>
       <div class="group">${S.family.slice(0, 15).map(g => `<button class="row gm" data-g="${g.id}"><span class="gm-r">${esc(g.names[g.res])} +${g.pts}</span><span class="row-main"><span class="row-t">${esc(g.names[0])} vs ${esc(g.names[1])}</span><span class="row-d">${new Date(g.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · PR ${g.n[0] ? g.pr[0].toFixed(1) : '–'} / ${g.n[1] ? g.pr[1].toFixed(1) : '–'}</span></span>${icon('chev', 'row-chev')}</button>`).join('')}</div>` : ''}
       <p class="sec">Recent games</p>
-      <div class="group">${games.slice(0, 25).map(g => `<button class="row gm" data-g="${g.id}"><span class="gm-r ${g.res === 'W' ? 'pos' : 'neg'}">${g.res === 'W' ? 'Won' : 'Lost'} ${Math.abs(g.pts)}</span><span class="row-main"><span class="row-t">vs ${esc(gameOppName(g))}</span><span class="row-d">${new Date(g.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}${g.type && g.type !== 'single' ? ' · ' + g.type : ''}</span></span><span class="mono row-v">${g.n ? 'PR ' + g.pr.toFixed(1) : ''}</span>${icon('chev', 'row-chev')}</button>`).join('') || '<div class="row static"><span class="row-d">Your finished games appear here, ready to review.</span></div>'}</div>
+      <div class="group">${games.slice(0, 25).map(g => `<button class="row gm" data-g="${g.id}"><span class="gm-r ${g.res === 'W' ? 'pos' : 'neg'}">${g.res === 'W' ? 'Won' : 'Lost'} ${Math.abs(g.pts)}</span><span class="row-main"><span class="row-t">vs ${esc(gameOppName(g))}</span><span class="row-d">${new Date(g.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}${g.type && g.type !== 'single' ? ' · ' + g.type : ''}</span></span><span class="mono row-v">${g.n >= 15 ? 'PR ' + g.pr.toFixed(1) : g.n ? '<span class="muted" style="font-family:var(--f-body);font-size:13px">Short game</span>' : ''}</span>${icon('chev', 'row-chev')}</button>`).join('') || '<div class="row static"><span class="row-d">Your finished games appear here, ready to review.</span></div>'}</div>
     </section>`;
     $$('.gm', main).forEach(b => b.onclick = () => Review.open(b.dataset.g));
     $('#p-settings').onclick = () => Settings.open();
@@ -6216,13 +6219,14 @@ const Guide = {
       { skipIf: () => !this.complete() || this.seenUndo, back: () => !this.complete() && !this.moveDone(), backTo: 2, onShow: () => { this.seenUndo = true; }, at: '[data-act=undo]', t: 'Changed your mind?', p: 'This button takes your move back, one checker at a time, until you tap Done. The bulb next to it shows the engine’s top moves.' },
       Object.assign(done('Make your move', 'Tap checkers to play both dice again.'), { t: () => 'Lock it in', p: () => 'Tap Done to finish your turn.', act: 'Tap Done', at: '[data-act=done]', back: () => !this.complete() && !this.moveDone(), backTo: 2 }),
       { when: () => { const G = this.G(); return !G || !Play.checking; }, at: () => { const G = this.G(); return G && G.phase === 'review' ? ['#g-panel', '#actions'] : '#g-panel'; }, t: 'Your coach', p: () => { const G = this.G(); return G && G.phase === 'review' ? 'Every move is graded. This one cost points, so the game pauses: switch between Your move, Best move and Start to see the difference, then tap Continue.' : 'Every move is graded, from Best to Blunder. When there is a better play, the coach shows it on the board and explains why.'; }, act: () => { const G = this.G(); return G && G.phase === 'review' ? 'Tap Continue' : ''; }, untilReview: true },
-      { when: () => { const G = this.G(); return G && G.turn === 'h' && G.phase === 'preroll' && !Play.busy; }, at: '[data-act=roll]', t: 'Your turn to roll', p: 'Tap Roll dice. The Double button beside it offers your opponent the doubling cube: you can only do that before you roll.', act: 'Tap Roll dice', until: () => { const G = this.G(); return !G || G.phase !== 'preroll'; } },
+      { when: () => { const G = this.G(); return G && G.turn === 'h' && G.phase === 'preroll' && !Play.busy; }, at: '[data-act=roll]', t: 'Your turn to roll', p: 'Tap Roll dice to start your turn.', act: 'Tap Roll dice', until: () => { const G = this.G(); return !G || G.phase !== 'preroll'; } },
       Object.assign({ when: () => this.myMove() }, done('Your second move', 'Same as before: tap checkers to play both dice.')),
       { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: '[data-act=menu]', t: 'Coaching settings', p: 'Tap the options button to see how much help the coach gives you.', act: 'Tap the options button', until: sheetOpen },
       { at: '#sheet [data-seg=coach2]', t: 'Choose your coach', p: '<b>Warn me</b> stops you before a mistake. <b>Live</b> grades every move as you play. <b>Silent</b> keeps quiet until the review. Below it, choose when the game pauses to show the best move.', until: () => !sheetOpen() },
       { skipIf: () => !sheetOpen(), at: '#sheet [data-x=close]', t: 'Back to the game', p: 'Tap Done to close the options. You can change them any time.', act: 'Tap Done', until: () => !sheetOpen() },
       Object.assign({ when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy && !sheetOpen(); } },
         { at: () => $('[data-act=roll]') || (this.complete() ? '[data-act=done]' : '#board-host'), t: () => $('[data-act=roll]') ? 'One more on your own' : this.complete() ? 'Now tap Done' : 'Your third move', p: () => $('[data-act=roll]') ? 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.' : this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : 'Tap checkers to play both dice.', act: () => $('[data-act=roll]') ? 'Tap Roll dice' : this.complete() ? 'Tap Done' : 'Play both dice', until: () => { const G = this.G(); return !G || G.turn !== 'h'; } }),
+      { when: () => { const G = this.G(); return G && !Play.checking && G.phase !== 'review' && !sheetOpen() && !!$('#board-host .cube-g'); }, at: '#board-host .cube-g', t: 'The doubling cube', p: () => `This is the doubling cube. Before you roll, you can tap <b>Double</b> to raise the stakes. ${esc(opp())} then <b>takes</b> and plays on for twice the points, or <b>passes</b> and loses the current stakes straight away. It works the same way when you’re the one doubled. It’s switched off for your first few turns here; the Learn tab has lessons on when to double, take and pass.` },
       { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: null, t: 'You’re ready', p: () => `Finish this game against ${esc(opp())}, or leave with the arrow at the top left: the game is saved. Tap an opponent’s name to see their profile. After the game, open the review to see every decision graded and whether skill or luck decided it.`, last: true }
     ];
   },
