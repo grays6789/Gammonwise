@@ -65,7 +65,7 @@ backgammon,tavla,tavli,narde,board game,coach,tutor,strategy,doubling cube,puzzl
 
 **Support URL**: https://YOUR-GITHUB-USERNAME.github.io/gammonwise/support.html
 **Marketing URL** (optional): https://YOUR-GITHUB-USERNAME.github.io/gammonwise/
-**Copyright**: 2026 your legal name
+**Copyright**: 2026 Tigertail Holdings LLC
 
 Replace YOUR-GITHUB-USERNAME with your GitHub username in lowercase, and gammonwise with the repository name if you called it something else.
 
