@@ -4175,7 +4175,7 @@ const Play = {
     this.refresh();
     const speed = Store.s.settings.speed || 1;
     const bpos = flip(G.pos);
-    if (!useExisting && G.cubeOn && (G.owner === 0 || G.owner === -1) && G.cube < 64 && G.log.length > 1) {
+    if (!useExisting && G.cubeOn && (G.owner === 0 || G.owner === -1) && G.cube < 64 && G.log.length > 1 && !(G.tut && G.log.filter(e => e.k === 'move').length < 12)) {
       const r = await Eng.q('botDouble', { pos: bpos, owner: G.owner === -1 ? 1 : 0, level: G.bot, L: G.L });
       if (!alive()) return;
       if (r.double) {
@@ -6207,19 +6207,27 @@ const Guide = {
   },
   steps() {
     const opp = () => { const G = this.G(); return G ? gL(G).name : 'Pip'; };
+    const sheetOpen = () => !!$('#sheet:not([hidden]) [data-seg=coach2]');
+    const done = (t1, p1) => ({ at: () => this.complete() ? '[data-act=done]' : '#board-host', t: () => this.complete() ? 'Now tap Done' : t1, p: () => this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : p1, act: () => this.complete() ? 'Tap Done' : 'Play both dice', until: () => this.moveDone() });
     return [
       { when: () => this.myMove(), at: '#board-host', t: 'Your board', p: 'You play the light checkers. Move them counter-clockwise, round to your home board at the bottom right, then bear them all off to win.' },
       { at: () => this.diceRect(), t: 'The opening roll', p: () => `You and ${esc(opp())} each rolled one die. You rolled higher, so you move first using both numbers. The higher die is always shown first.` },
-      { at: '#board-host', t: 'Make your move', p: 'Tap a checker to move it by the die outlined in gold. Tap the dice to swap which number goes first. Greyed-out dice can’t be played.', act: 'Play both dice', until: () => { const G = this.G(); return !G || G.phase !== 'move' || (Play.staged.length >= Play.maxLen); } },
-      { at: '[data-act=done]', t: 'Lock it in', p: 'Tap Done to finish your turn. The arrow button beside it takes a move back, and the bulb shows the engine’s top moves.', act: 'Tap Done', until: () => this.moveDone() },
-      { when: () => { const G = this.G(); return !G || !Play.checking; }, at: () => { const G = this.G(); return G && G.phase === 'review' ? ['#g-panel', '#actions'] : '#g-panel'; }, t: 'Your coach', p: () => { const G = this.G(); return G && G.phase === 'review' ? 'Every move is graded. This one cost points, so the game pauses: switch between Your move, Best move and Start to see the difference, then tap Continue.' : 'Every move is graded, from Best to Blunder. When there is a better play, the coach shows it on the board and explains why.'; }, act: () => { const G = this.G(); return G && G.phase === 'review' ? 'Tap Continue' : ''; }, until: () => { const G = this.G(); return G && G.phase === 'review' ? false : null; }, untilReview: true },
+      { at: '#board-host', t: 'Make your move', p: 'Tap a checker to move it by the die outlined in gold. Tap the dice to swap which number goes first. Greyed-out dice can’t be played.', act: 'Play both dice', until: () => this.complete() || this.moveDone() },
+      { skipIf: () => !this.complete(), at: '[data-act=undo]', t: 'Changed your mind?', p: 'This button takes your move back, one checker at a time, until you tap Done. The bulb next to it shows the engine’s top moves.' },
+      Object.assign(done('Make your move', 'Tap checkers to play both dice again.'), { t: () => 'Lock it in', p: () => this.complete() ? 'Tap Done to finish your turn.' : 'Play both dice, then tap Done.' }),
+      { when: () => { const G = this.G(); return !G || !Play.checking; }, at: () => { const G = this.G(); return G && G.phase === 'review' ? ['#g-panel', '#actions'] : '#g-panel'; }, t: 'Your coach', p: () => { const G = this.G(); return G && G.phase === 'review' ? 'Every move is graded. This one cost points, so the game pauses: switch between Your move, Best move and Start to see the difference, then tap Continue.' : 'Every move is graded, from Best to Blunder. When there is a better play, the coach shows it on the board and explains why.'; }, act: () => { const G = this.G(); return G && G.phase === 'review' ? 'Tap Continue' : ''; }, untilReview: true },
       { when: () => { const G = this.G(); return G && G.turn === 'h' && G.phase === 'preroll' && !Play.busy; }, at: '[data-act=roll]', t: 'Your turn to roll', p: 'Tap Roll dice. The Double button beside it offers your opponent the doubling cube: you can only do that before you roll.', act: 'Tap Roll dice', until: () => { const G = this.G(); return !G || G.phase !== 'preroll'; } },
-      { when: () => this.myMove(), at: () => this.complete() ? '[data-act=done]' : '#board-host', t: () => this.complete() ? 'Now tap Done' : 'Your second move', p: () => this.complete() ? 'Both dice are played. Tap Done to finish your turn, or the arrow button to take the move back.' : 'Same as before: tap checkers to play both dice.', act: () => this.complete() ? 'Tap Done' : 'Play both dice', until: () => this.moveDone() },
-      { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: '[data-act=menu]', t: 'Coaching settings', p: 'Open game options to choose how much help you get: Warn me (stops you before mistakes), Live (grades each move) or Silent (review at the end). You can also choose when the game pauses to show the best move.' },
-      { when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy; }, at: () => $('[data-act=roll]') || (this.complete() ? '[data-act=done]' : '#board-host'), t: () => this.complete() ? 'Now tap Done' : 'One more on your own', p: () => this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.', act: () => $('[data-act=roll]') ? 'Tap Roll dice' : this.complete() ? 'Tap Done' : 'Play both dice', until: () => { const G = this.G(); return !G || (G.turn === 'h' && G.phase === 'move' && Play.checking) || (G.turn !== 'h') || (G.phase === 'review'); } },
-      { when: () => { const G = this.G(); return !G || !Play.checking; }, at: null, t: 'You’re ready', p: () => `Finish this game against ${esc(opp())}, or leave with the arrow at the top left: the game is saved. Tap an opponent’s name to see their profile. After it ends, open the review to see every decision graded and whether skill or luck decided it.`, last: true }
+      Object.assign({ when: () => this.myMove() }, done('Your second move', 'Same as before: tap checkers to play both dice.')),
+      { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: '[data-act=menu]', t: 'Coaching settings', p: 'Tap the options button to see how much help the coach gives you.', act: 'Tap the options button', until: sheetOpen },
+      { at: '#sheet [data-seg=coach2]', t: 'Choose your coach', p: '<b>Warn me</b> stops you before a mistake. <b>Live</b> grades every move as you play. <b>Silent</b> keeps quiet until the review. Below it, choose when the game pauses to show the best move.', until: () => !sheetOpen() },
+      { skipIf: () => !sheetOpen(), at: '#sheet [data-x=close]', t: 'Back to the game', p: 'Tap Done to close the options. You can change them any time.', act: 'Tap Done', until: () => !sheetOpen() },
+      Object.assign({ when: () => { const G = this.G(); return G && G.turn === 'h' && (G.phase === 'preroll' || G.phase === 'move') && !Play.busy && !sheetOpen(); } },
+        { at: () => $('[data-act=roll]') || (this.complete() ? '[data-act=done]' : '#board-host'), t: () => $('[data-act=roll]') ? 'One more on your own' : this.complete() ? 'Now tap Done' : 'Your third move', p: () => $('[data-act=roll]') ? 'Roll and play your third move. The bulb button shows the engine’s top moves if you want a hint.' : this.complete() ? 'Both dice are played. Tap Done to finish your turn.' : 'Tap checkers to play both dice.', act: () => $('[data-act=roll]') ? 'Tap Roll dice' : this.complete() ? 'Tap Done' : 'Play both dice', until: () => { const G = this.G(); return !G || G.turn !== 'h'; } }),
+      { when: () => { const G = this.G(); return !G || (!Play.checking && G.phase !== 'review'); }, at: null, t: 'You’re ready', p: () => `Finish this game against ${esc(opp())}, or leave with the arrow at the top left: the game is saved. Tap an opponent’s name to see their profile. After the game, open the review to see every decision graded and whether skill or luck decided it.`, last: true }
     ];
   },
+  // whenever a move pauses the game for review outside the coach step, explain it and wait for Continue
+  RV: { at: ['#g-panel', '#actions'], t: 'The coach caught one', p: 'That move cost points, so the game pauses. Switch between Your move, Best move and Start to compare, then tap Continue.', act: 'Tap Continue' },
   start() {
     this.stop(true);
     this.list = this.steps(); this.i = 0; this.on = true;
@@ -6233,14 +6241,19 @@ const Guide = {
     this.timer = setInterval(() => this.tick(), 120);
     window.addEventListener('resize', this.onRs = () => this.place());
   },
-  cur() { return this.list[this.i]; },
+  cur() { return this.inRv ? this.RV : this.list[this.i]; },
   val(v) { return typeof v === 'function' ? v() : v; },
-  advance() { this.i++; this.shown = -1; if (this.i >= this.list.length) this.stop(); },
+  advance() { this.i++; this.shown = -1; this.started = false; if (this.i >= this.list.length) this.stop(); },
   tick() {
     if (!this.on) return;
     if (!Play.visible() || !Play.G) { this.stop(); return; }
+    // a pause for review in the middle of another step
+    const G0 = Play.G, base = this.list[this.i];
+    if (base && !base.untilReview && G0.phase === 'review' && G0.turn === 'h') { if (!this.inRv) { this.inRv = true; this.shown = -1; this.lastKey = null; } }
+    else if (this.inRv) { this.inRv = false; this.shown = -1; this.lastKey = null; }
     const s = this.cur(); if (!s) return this.stop();
     if (s.skipIf && this.shown !== this.i && s.skipIf()) { this.advance(); return; }
+    if (!this.inRv && !s.untilReview && s.until && this.started && s.until()) { this.advance(); return; }
     const ready = !s.when || s.when();
     if (this.shown !== this.i) {
       if (!ready) { this.hide(); return; }
@@ -6253,7 +6266,7 @@ const Guide = {
       else if (this.sawReview) { this.sawReview = false; this.advance(); return; }
     } else if (s.until && s.until()) { this.advance(); return; }
     // the button the current step is waiting for gently glows
-    const want = s.untilReview && Play.G.phase === 'review' ? '[data-act=continue]' : this.val(s.act) === 'Tap Done' ? '[data-act=done]' : this.val(s.act) === 'Tap Roll dice' ? '[data-act=roll]' : null;
+    const want = (s.untilReview || this.inRv) && Play.G.phase === 'review' ? '[data-act=continue]' : this.val(s.act) === 'Tap Done' ? '[data-act=done]' : this.val(s.act) === 'Tap Roll dice' ? '[data-act=roll]' : null;
     $$('.gd-glow').forEach(b => { if (!want || !b.matches(want)) b.classList.remove('gd-glow'); });
     if (want) { const b = $(want); if (b) b.classList.add('gd-glow'); }
     this.fill(); // text that depends on the game (e.g. "Now tap Done") updates as you play
@@ -6261,7 +6274,7 @@ const Guide = {
   },
   show() {
     const s = this.cur(), g = $('#guide'); if (!g) return;
-    this.shown = this.i;
+    this.shown = this.i; if (!this.inRv) this.started = true;
     this.fill();
     $('.gd-tip', g).classList.remove('off');
     this.place();
