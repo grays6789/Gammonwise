@@ -3101,14 +3101,20 @@ function dayStreak() {
 function drillStat(key) { const by = (Store.s.drills.by || {}); return by[key] || [0, 0]; }
 
 /* ---------- Ratings ---------- */
+/* Your rating: from your error rate over your last 10 rated games (at least 15 real decisions each).
+   It appears after 3 rated games and is pulled toward a starting point (PR 22.5, about 1400) until there is
+   enough play to trust it, so one lucky or unlucky game can't put you at 2100 or 900. Provisional until 10 games. */
+const RATING_MIN_GAMES = 3, RATING_PRIOR_PR = 22.5, RATING_PRIOR_N = 60;
+function ratedGames() { return Store.s.games.filter(x => x.n >= 15); }
 function skill() {
-  const g = Store.s.games.filter(x => x.n >= 5).slice(0, 10);
-  if (!g.length) return null;
+  const g = ratedGames().slice(0, 10);
+  if (g.length < RATING_MIN_GAMES) return null;
   let loss = 0, n = 0;
   g.forEach(x => { loss += x.pr * x.n / 500; n += x.n; });
-  const pr = 500 * loss / Math.max(1, n);
-  return { pr, rating: BG.ratingFromPR(pr), games: g.length, provisional: g.length < 3 };
+  const pr = (500 * loss + RATING_PRIOR_PR * RATING_PRIOR_N) / (n + RATING_PRIOR_N);
+  return { pr, rating: BG.ratingFromPR(pr), games: g.length, provisional: ratedGames().length < 10 };
 }
+function ratingWait() { const k = Math.max(0, RATING_MIN_GAMES - ratedGames().length); return k ? 'Rating after ' + k + ' more game' + (k === 1 ? '' : 's') : 'Rating'; }
 
 /* ---------- UI helpers ---------- */
 function toast(msg, ms) {
@@ -5799,7 +5805,7 @@ const Home = {
       </header>
       <h1 class="greet">${greeting()}</h1>
       <div class="kpis">
-        <button class="kpi" data-q="profile"><span class="kpi-v">${sk ? sk.rating : '–'}</span><span class="kpi-l">${sk ? levelTag(sk.rating) : 'Rating'}</span>${games.length >= 2 ? spark(games.map(g => BG.ratingFromPR(g.pr))) : ''}</button>
+        <button class="kpi" data-q="profile"><span class="kpi-v">${sk ? sk.rating : '–'}</span><span class="kpi-l">${sk ? levelTag(sk.rating) : ratingWait()}</span>${games.length >= 2 ? spark(games.map(g => BG.ratingFromPR(g.pr))) : ''}</button>
         <div class="kpi"><span class="kpi-v">${icon('flame', 'kpi-ic')}${streak}</span><span class="kpi-l">Day streak</span></div>
         <button class="kpi" data-q="daily"><span class="kpi-v">${Math.min(done, 99)}<small>/10</small></span><span class="kpi-l">Today</span><span class="kpi-bar"><i style="width:${Math.min(100, done * 10)}%"></i></span></button>
       </div>
@@ -5925,7 +5931,7 @@ const Profile = {
     main.innerHTML = `<section class="tabv profile">
       <header class="lt"><h1>Profile</h1><button class="icon-btn" id="p-settings" aria-label="Settings">${ICONS.gear}</button></header>
       <div class="rating-card">
-        ${sk ? `<div class="rating"><span class="rating-v">${sk.rating}</span><span class="rating-l">${levelTag(sk.rating)}${sk.provisional ? ' <span class="chip ghost">provisional</span>' : ''}<br><span class="muted">PR ${sk.pr.toFixed(1)} over your last ${sk.games} game${sk.games > 1 ? 's' : ''}</span></span></div>` : `<div class="rating"><span class="rating-v muted">–</span><span class="rating-l">No rating yet<br><span class="muted">Finish a game and the engine rates every decision you made.</span></span></div>`}
+        ${sk ? `<div class="rating"><span class="rating-v">${sk.rating}</span><span class="rating-l">${levelTag(sk.rating)}${sk.provisional ? ' <span class="chip ghost">provisional</span>' : ''}<br><span class="muted">PR ${sk.pr.toFixed(1)} over your last ${sk.games} game${sk.games > 1 ? 's' : ''}${sk.provisional ? ', still settling in' : ''}</span></span></div>` : `<div class="rating"><span class="rating-v muted">–</span><span class="rating-l">No rating yet<br><span class="muted">${esc(ratingWait())}. Each game of at least 15 real decisions counts; your rating settles in over your first 10.</span></span></div>`}
         ${games.length >= 2 ? `<div id="pg-chart"></div>` : ''}
       </div>
       <div class="stat-row">
@@ -6341,7 +6347,7 @@ function numbersHelp() {
     <h4>Error rate (PR)</h4>
     <p>Your average cost per decision, times 500. Forced moves are not counted. Lower is better: under 2.5 is world champion level, 2.5–5 world class, 5–7.5 expert, 7.5–12.5 advanced, 12.5–17.5 intermediate.</p>
     <h4>Rating</h4>
-    <p>An estimate worked out from your error rate, using the scale eXtreme Gammon publishes (PR 5 ≈ 2077, PR 10 ≈ 1889, PR 15 ≈ 1692). It is not an Elo from wins and losses, and Gammonwise grades with its own engine, so treat it as a guide.</p>
+    <p>An estimate worked out from your error rate, using the scale eXtreme Gammon publishes (PR 5 ≈ 2077, PR 10 ≈ 1889, PR 15 ≈ 1692). It is not an Elo from wins and losses, and Gammonwise grades with its own engine, so treat it as a guide. It appears after 3 games, starts close to 1400 and settles in over your first 10, so one lucky game can’t send it flying.</p>
     <h4>Luck</h4>
     <p>A roll’s luck is how much better or worse it was than the average of all 36 rolls in that position, in the same points per game. Over one game the dice often swing by a point or more, which is why a weaker player can win.</p>
     <div class="sheet-actions"><button class="btn" data-x="close">Close</button></div>
