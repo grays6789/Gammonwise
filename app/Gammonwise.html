@@ -6206,7 +6206,10 @@ const Guide = {
     const pip = BG.LEVELS.findIndex(L => L.name === 'Pip');
     Nav.go('play');
     Play.newGame(pip < 0 ? 0 : pip, false, { tut: true });
-    setTimeout(() => this.start(), 400);
+    clearInterval(this.waitT); const t0 = Date.now();
+    this.waitT = setInterval(() => {
+      if ((Play.G && Play.visible() && $('#board-host')) || Date.now() - t0 > 15000) { clearInterval(this.waitT); this.waitT = null; if (Play.G && Play.visible()) this.start(); }
+    }, 100);
   },
   G() { return Play.G; },
   myMove() { const G = this.G(); return G && G.turn === 'h' && G.phase === 'move' && !!Play.seqs && !Play.busy; },
@@ -6245,7 +6248,7 @@ const Guide = {
   RV: { at: ['#g-panel', '#actions'], t: 'The coach caught one', p: 'That move cost points, so the game pauses. Switch between Your move, Best move and Start to compare, then tap Continue.', act: 'Tap Continue' },
   start() {
     this.stop(true);
-    this.list = this.steps(); this.i = 0; this.on = true; this.seenUndo = false; this.started = false; this.inRv = false;
+    this.list = this.steps(); this.i = 0; this.on = true; this.seenUndo = false; this.started = false; this.inRv = false; this.lastKey = null; this.shown = -1; this.sawReview = false; this.goneT = 0; this.reshow = false;
     const g = document.createElement('div'); g.id = 'guide';
     g.innerHTML = `<div class="gd-ring off"></div><div class="gd-arrow off"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31 L5 17 h7 V3 h10 v14 h7 z" fill="#D3A04A" stroke="#7A5714" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
       <div class="gd-tip off" role="dialog" aria-live="polite"><div class="gd-k"><span class="gd-n"></span><button class="gd-skip">Skip tutorial</button></div><p class="gd-t"></p><p class="gd-p"></p><div class="gd-do" hidden><i></i><span></span></div><div class="gd-btns" hidden><button class="btn primary gd-next">Next</button></div></div>`;
@@ -6261,7 +6264,9 @@ const Guide = {
   advance() { this.i++; this.shown = -1; this.started = false; if (this.i >= this.list.length) this.stop(); },
   tick() {
     if (!this.on) return;
-    if (!Play.visible() || !Play.G) { this.stop(); return; }
+    if (!Play.visible() || !Play.G) { this.goneT = this.goneT || Date.now(); if (Date.now() - this.goneT > 1500) this.stop(); else { this.hide(); this.reshow = true; } return; }
+    this.goneT = 0;
+    if (this.reshow) { this.reshow = false; if (this.shown === this.i || this.inRv) this.show(); }
     // a pause for review in the middle of another step
     const G0 = Play.G, base = this.list[this.i];
     if (!this.inRv && base && !base.untilReview && base.until && this.started && base.until()) { this.advance(); return; }
@@ -6302,7 +6307,7 @@ const Guide = {
     const act = this.val(s.act);
     const waits = !!act || (s.untilReview && Play.G && Play.G.phase === 'review');
     const key = [this.i, this.val(s.t), this.val(s.p), act, waits].join('|');
-    if (key === this.lastKey) return; this.lastKey = key;
+    if (key === this.lastKey && $('.gd-t', g).textContent) return; this.lastKey = key;
     $('.gd-n', g).textContent = 'Tutorial · ' + (this.i + 1) + ' of ' + this.list.length;
     $('.gd-t', g).innerHTML = this.val(s.t);
     $('.gd-p', g).innerHTML = this.val(s.p);
