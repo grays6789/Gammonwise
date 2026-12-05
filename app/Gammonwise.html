@@ -5894,6 +5894,7 @@ const Learn = {
       if (b.tip) return `<aside class="tip"><span class="tip-k">Coach’s tip</span>${md(b.tip)}</aside>`;
       if (b.table) return `<div class="tbl-wrap"><table>${b.table.map((r, i) => `<tr>${r.map(c => i ? `<td>${md(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;
       if (b.board) { boards.push([k, b.board]); return `<figure class="fig"><div class="board-wrap mini" id="lb-${k}"></div><figcaption>${md(b.caption || '')}</figcaption></figure>`; }
+      if (b.ex && first) return ''; // opened from the welcome tour: the guided game is the practice
       if (b.ex) return `<div class="ex-card"><div><span class="feature-k">Practice</span><span class="row-t">${esc(exTitle(b))}</span></div><button class="btn primary" data-ex="${k}">Start</button></div>`;
       return '';
     }).join('');
